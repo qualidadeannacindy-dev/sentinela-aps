@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SENTINELA APS — Notificação de Incidente</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #00796B;
+    --teal-dark: #004D40;
+    --teal-mid: #00897B;
+    --teal-light: #E0F2F1;
+    --teal-pale: #F1FAF9;
+    --accent: #00BFA5;
+    --red: #C62828;
+    --red-light: #FFEBEE;
+    --orange: #E65100;
+    --orange-light: #FFF3E0;
+    --yellow: #F9A825;
+    --yellow-light: #FFFDE7;
+    --green: #2E7D32;
+    --green-light: #E8F5E9;
+    --gray-900: #1A1A1A;
+    --gray-700: #424242;
+    --gray-500: #757575;
+    --gray-300: #E0E0E0;
+    --gray-100: #FAFAFA;
+    --white: #FFFFFF;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 20px rgba(0,77,64,0.10);
+    --shadow-lg: 0 12px 40px rgba(0,77,64,0.18);
+    --font: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--font);
+    background: var(--teal-pale);
+    color: var(--gray-900);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ── HEADER ── */
+  .pub-header {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal-mid) 100%);
+    color: white;
+    padding: 0;
+    position: sticky; top: 0; z-index: 50;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  }
+  .pub-header-inner {
+    max-width: 680px; margin: 0 auto;
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .pub-logo {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: white;
+    flex-shrink: 0;
+  }
+  .pub-header-text { flex: 1; }
+  .pub-header-title { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
+  .pub-header-sub { font-size: 11px; opacity: 0.75; margin-top: 1px; }
+  .pub-secure { display: flex; align-items: center; gap: 5px; font-size: 11px; background: rgba(255,255,255,0.12); padding: 5px 10px; border-radius: 20px; white-space: nowrap; }
+
+  /* ── HERO ── */
+  .pub-hero {
+    background: linear-gradient(160deg, var(--teal-dark) 0%, var(--teal) 100%);
+    color: white; padding: 28px 20px 36px;
+    position: relative; overflow: hidden;
+  }
+  .pub-hero::after {
+    content: '';
+    position: absolute; right: -30px; bottom: -30px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .pub-hero-inner { max-width: 680px; margin: 0 auto; position: relative; z-index: 1; }
+  .pub-hero-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 30px; padding: 5px 14px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+    text-transform: uppercase; margin-bottom: 14px; color: rgba(255,255,255,0.95);
+  }
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .pub-hero h1 { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
+  .pub-hero p { font-size: 14px; opacity: 0.82; line-height: 1.6; max-width: 480px; margin-bottom: 18px; }
+  .promise-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .promise-chip {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px; padding: 6px 12px;
+    font-size: 12px; font-weight: 600;
+  }
+
+  /* ── STEPS INDICATOR ── */
+  .steps-bar {
+    background: white;
+    border-bottom: 1px solid var(--gray-300);
+    position: sticky; top: 68px; z-index: 40;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .steps-inner {
+    max-width: 680px; margin: 0 auto;
+    padding: 0 20px;
+    display: flex; align-items: center; gap: 0;
+  }
+  .step-tab {
+    flex: 1; padding: 12px 4px; text-align: center;
+    font-size: 11px; font-weight: 600; color: var(--gray-500);
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s; cursor: default;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .step-tab .step-num {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--gray-300); color: var(--gray-500);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; margin-bottom: 2px;
+  }
+  .step-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+  .step-tab.active .step-num { background: var(--teal); color: white; }
+  .step-tab.done { color: var(--green); }
+  .step-tab.done .step-num { background: var(--green); color: white; }
+  .step-label { display: block; }
+  @media(max-width:480px) { .step-label { display: none; } }
+
+  /* ── CONTENT ── */
+  .pub-content { max-width: 680px; margin: 0 auto; padding: 24px 16px 0; }
+
+  /* PANELS */
+  .panel { display: none; animation: fadeUp 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  /* CARD */
+  .card {
+    background: white; border-radius: var(--radius);
+    padding: 22px; margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid rgba(0,0,0,0.04);
+  }
+  .card-title {
+    font-size: 14px; font-weight: 700; color: var(--teal-dark);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    padding-bottom: 12px; border-bottom: 2px solid var(--teal-light);
+  }
+  .card-title .icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--teal-light); display: flex;
+    align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+  }
+
+  /* ALERT */
+  .alert {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px; border-radius: var(--radius-sm);
+    margin-bottom: 16px; font-size: 13px; line-height: 1.6;
+  }
+  .alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .alert-safe { background: var(--teal-light); color: var(--teal-dark); border-left: 3px solid var(--teal); }
+  .alert-warning { background: var(--red-light); color: var(--red); border-left: 3px solid var(--red); }
+  .alert-info { background: var(--yellow-light); color: #5f4000; border-left: 3px solid var(--yellow); }
+
+  /* FORM */
+  .form-group { margin-bottom: 18px; }
+  .form-group:last-child { margin-bottom: 0; }
+  label {
+    display: block; font-size: 12px; font-weight: 700;
+    color: var(--gray-700); margin-bottom: 7px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  label .req { color: var(--red); margin-left: 2px; }
+  input[type=text], input[type=email], input[type=time], input[type=date], select, textarea {
+    width: 100%; padding: 13px 15px;
+    border: 2px solid var(--gray-300);
+    border-radius: var(--radius-sm);
+    font-family: var(--font); font-size: 15px;
+    color: var(--gray-900); background: white;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none; appearance: none;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 4px rgba(0,121,107,0.12);
+  }
+  input.error, select.error, textarea.error { border-color: var(--red); }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+  .form-hint { font-size: 11px; color: var(--gray-500); margin-top: 6px; line-height: 1.5; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:480px) { .form-row { grid-template-columns: 1fr; } }
+
+  /* RADIO CARDS */
+  .radio-cards { display: grid; gap: 10px; }
+  .radio-cards-2 { grid-template-columns: 1fr 1fr; }
+  @media(max-width:480px) { .radio-cards-2 { grid-template-columns: 1fr; } }
+  .radio-card {
+    position: relative; cursor: pointer;
+  }
+  .radio-card input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .radio-card-body {
+    padding: 14px 16px; border: 2px solid var(--gray-300);
+    border-radius: var(--radius-sm); transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 11px;
+  }
+  .radio-card input:checked + .radio-card-body {
+    border-color: var(--teal); background: var(--teal-pale);
+  }
+  .radio-card-body .rc-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .rc-label { font-size: 14px; font-weight: 700; color: var(--gray-900); }
+  .rc-sub { font-size: 12px; color: var(--gray-500); margin-top: 2px; line-height: 1.4; }
+
+  /* SEVERITY SELECTOR */
+  .severity-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+  .sev-btn { position: relative; cursor: pointer; }
+  .sev-btn input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .sev-body {
+    padding: 10px 6px; border-radius: var(--radius-sm);
+    border: 2px solid var(--gray-300);
+    text-align: center; transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .sev-body .sev-em { font-size: 22px; }
+  .sev-body .sev-txt { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--gray-500); }
+  .sev-btn.s0 input:checked + .sev-body { border-color: #9E9E9E; background: #F5F5F5; }
+  .sev-btn.s1 input:checked + .sev-body { border-color: var(--green); background: var(--green-light); }
+  .sev-btn.s2 input:checked + .sev-body { border-color: var(--yellow); background: var(--yellow-light); }
+  .sev-btn.s3 input:checked + .sev-body { border-color: var(--orange); background: var(--orange-light); }
+  .sev-btn.s4 input:checked + .sev-body { border-color: var(--red); background: var(--red-light); }
+
+  /* CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-toggle {
+    padding: 8px 14px; border-radius: 20px;
+    border: 2px solid var(--gray-300);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    background: white; color: var(--gray-700);
+    transition: all 0.15s; user-select: none;
+  }
+  .chip-toggle.on {
+    background: var(--teal-light); border-color: var(--teal);
+    color: var(--teal-dark); font-weight: 700;
+  }
+
+  /* ANON TOGGLE */
+  .anon-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px; border-radius: var(--radius-sm);
+    border: 2px solid var(--gray-300); cursor: pointer;
+    transition: all 0.2s; background: white;
+  }
+  .anon-toggle.on { border-color: var(--teal); background: var(--teal-pale); }
+  .anon-info { flex: 1; }
+  .anon-title { font-size: 14px; font-weight: 700; }
+  .anon-sub { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+  .toggle-switch {
+    width: 46px; height: 26px; border-radius: 13px;
+    background: var(--gray-300); position: relative;
+    flex-shrink: 0; transition: background 0.2s;
+  }
+  .toggle-switch::after {
+    content: ''; position: absolute;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: white; top: 3px; left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .anon-toggle.on .toggle-switch { background: var(--teal); }
+  .anon-toggle.on .toggle-switch::after { transform: translateX(20px); }
+
+  /* NAV BUTTONS */
+  .nav-btns {
+    display: flex; gap: 12px; margin-top: 8px;
+    position: sticky; bottom: 0;
+    background: var(--teal-pale);
+    padding: 14px 0 8px;
+    border-top: 1px solid var(--gray-300);
+    margin-left: -16px; margin-right: -16px;
+    padding-left: 16px; padding-right: 16px;
+  }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 15px 24px; border-radius: var(--radius-sm);
+    font-family: var(--font); font-size: 15px; font-weight: 700;
+    cursor: pointer; border: none; transition: all 0.2s;
+    flex: 1;
+  }
+  .btn-back { background: white; color: var(--gray-700); border: 2px solid var(--gray-300); flex: 0 0 auto; width: 52px; padding: 15px; }
+  .btn-back:hover { background: var(--gray-100); }
+  .btn-next { background: var(--teal); color: white; box-shadow: 0 4px 16px rgba(0,121,107,0.3); }
+  .btn-next:hover { background: var(--teal-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,121,107,0.4); }
+  .btn-next:active { transform: translateY(0); }
+  .btn-submit { background: linear-gradient(135deg, var(--teal-dark), var(--teal)); color: white; box-shadow: 0 4px 20px rgba(0,121,107,0.4); }
+
+  /* SUCCESS SCREEN */
+  #screen-success {
+    display: none; text-align: center;
+    max-width: 680px; margin: 0 auto; padding: 40px 20px;
+    animation: fadeUp 0.5s ease;
+  }
+  .success-icon {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px; margin: 0 auto 24px;
+    box-shadow: 0 8px 32px rgba(0,121,107,0.35);
+    animation: scaleIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes scaleIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+  .success-title { font-size: 26px; font-weight: 800; color: var(--teal-dark); margin-bottom: 10px; }
+  .success-sub { font-size: 15px; color: var(--gray-500); line-height: 1.7; margin-bottom: 24px; }
+  .protocol-box {
+    background: var(--teal-dark); color: white;
+    border-radius: var(--radius); padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .protocol-label { font-size: 11px; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .protocol-number { font-size: 28px; font-weight: 800; letter-spacing: 3px; font-family: monospace; }
+  .protocol-date { font-size: 11px; opacity: 0.6; margin-top: 4px; }
+  .success-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; text-align: left; }
+  .scard {
+    background: white; border-radius: var(--radius-sm);
+    padding: 16px; border: 1px solid var(--gray-300);
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .scard-icon { font-size: 22px; flex-shrink: 0; }
+  .scard-label { font-size: 11px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; }
+  .scard-value { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-top: 2px; }
+  .btn-novo {
+    background: var(--teal-light); color: var(--teal-dark);
+    border: 2px solid var(--teal); font-size: 14px;
+    padding: 14px 28px; border-radius: var(--radius-sm);
+    font-family: var(--font); font-weight: 700; cursor: pointer;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-novo:hover { background: var(--teal); color: white; }
+
+  /* FOOTER */
+  .pub-footer {
+    text-align: center; padding: 24px 20px;
+    font-size: 11px; color: var(--gray-500); line-height: 1.8;
+  }
+
+  /* GRAVITY WARNING */
+  #gravity-alert {
+    display: none;
+    background: var(--red-light); border: 2px solid var(--red);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    margin-top: 12px; font-size: 13px; color: var(--red); font-weight: 600;
+    animation: fadeUp 0.2s ease;
+  }
+
+  /* CHAR COUNT */
+  .char-count { font-size: 11px; color: var(--gray-500); text-align: right; margin-top: 4px; }
+
+  /* Loading */
+  .btn-submit.loading { opacity: 0.7; pointer-events: none; }
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="pub-header">
+  <div class="pub-header-inner">
+    <div class="pub-logo">S</div>
+    <div class="pub-header-text">
+      <div class="pub-header-title">SENTINELA APS</div>
+      <div class="pub-header-sub">Notificação de Incidente · SEMUS</div>
+    </div>
+    <div class="pub-secure">🔒 Acesso seguro</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="pub-hero">
+  <div class="pub-hero-inner">
+    <div class="pub-hero-badge"><span class="badge-dot"></span>Formulário Público de Notificação</div>
+    <h1>Registre um incidente<br>com segurança</h1>
+    <p>Sua notificação é essencial para melhorar a segurança dos pacientes e da equipe. Este é um canal protegido, não punitivo e confidencial.</p>
+    <div class="promise-row">
+      <div class="promise-chip">🛡️ Não punitivo</div>
+      <div class="promise-chip">🔒 Confidencial</div>
+      <div class="promise-chip">👤 Anônimo (opcional)</div>
+      <div class="promise-chip">✅ Gera protocolo</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEPS BAR -->
+<div class="steps-bar">
+  <div class="steps-inner">
+    <div class="step-tab active" id="st-0">
+      <div class="step-num">1</div>
+      <span class="step-label">Unidade</span>
+    </div>
+    <div class="step-tab" id="st-1">
+      <div class="step-num">2</div>
+      <span class="step-label">Incidente</span>
+    </div>
+    <div class="step-tab" id="st-2">
+      <div class="step-num">3</div>
+      <span class="step-label">Descrição</span>
+    </div>
+    <div class="step-tab" id="st-3">
+      <div class="step-num">4</div>
+      <span class="step-label">Revisão</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="pub-content" id="main-content">
+
+  <!-- ── PANEL 0: UNIDADE + IDENTIFICAÇÃO ── -->
+  <div class="panel active" id="panel-0">
+    <div class="alert alert-safe">
+      <span class="alert-icon">🛡️</span>
+      <div>
+        <strong>Você está em um ambiente seguro.</strong> Esta notificação faz parte do Programa Municipal de Segurança do Paciente. Seu objetivo é o aprendizado institucional, nunca a punição.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon">🏥</div>Identificação da Unidade</div>
+      <div class="form-group">
+        <label>Unidade de Saúde<span class="req">*</span></label>
+        <select id="f-unidade" required>
+          <option value="">— Selecione sua unidade —</option>
+          <option>UBS Central — CNES 0001234</option>
+          <option>USF Vila Nova — CNES 0001235</option>
+          <option>UBS Norte — CNES 0001236</option>
+          <option>USF Jardim Sol — CNES 0001237</option>
+          <option>UBS Horizonte — CNES 0001238</option>
+          <option>USF São Lucas — CNES 0001239</option>
+          <option>UBS Messejana — CNES 0001240</option>
+          <option>USF Mondubim — CNES 0001241</option>
+          <option>UBS Bom Jardim — CNES 0001242</option>
+          <option>USF Granja Portugal — CNES 0001243</option>
+        </select>
+        <div class="form-hint">Selecione a unidade onde o evento ocorreu.</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data do Incidente<span class="req">*</span></label>
+          <input type="date" id="f-data" required>
+        </div>
+        <div class="form-group">
+          <label>Horário Aproximado</label>
+          <input type="time" id="f-hora">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Local dentro da unidade<span class="req">*</span></label>
+        <select id="f-local" required>
+          <option value="">— Selecione o local —</option>
+          <option>Recepção / Acolhimento</option>
+          <option>Sala de vacinas</option>
+          <option>Consultório médico</option>
+          <option>Consultório de enfermagem</option>
+          <option>Consultório odontológico</option>
+          <option>Farmácia / Dispensação</option>
+          <option>Sala de procedimentos</option>
+          <option>Sala de curativos</option>
+          <option>Corredor / Área de espera</option>
+          <option>Área externa / Estacionamento</option>
+          <option>Outro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon">👤</div>Sua Identificação (opcional)</div>
+      <div class="form-group">
+        <div class="anon-toggle" id="anon-toggle" onclick="toggleAnon()">
+          <div class="anon-info">
+            <div class="anon-title">🕵️ Notificação anônima</div>
+            <div class="anon-sub">Ative para não se identificar. Sua privacidade será protegida.</div>
+          </div>
+          <div class="toggle-switch" id="toggle-sw"></div>
+        </div>
+      </div>
+      <div id="id-fields">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nome (opcional)</label>
+            <input type="text" id="f-nome" placeholder="Seu nome completo">
+          </div>
+          <div class="form-group">
+            <label>Categoria profissional</label>
+            <select id="f-cargo">
+              <option value="">— Selecione —</option>
+              <option>Médico(a)</option>
+              <option>Enfermeiro(a)</option>
+              <option>Técnico(a) de enfermagem</option>
+              <option>Auxiliar de enfermagem</option>
+              <option>Agente Comunitário de Saúde</option>
+              <option>Dentista</option>
+              <option>Farmacêutico(a)</option>
+              <option>Recepcionista</option>
+              <option>Profissional do NASF-AB</option>
+              <option>Outro</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-hint" style="padding: 10px 14px; background: var(--teal-pale); border-radius: 8px; color: var(--teal-dark);">
+          🔒 Caso se identifique, seu nome é visível apenas para a referência de Segurança do Paciente. Jamais será compartilhado com sua chefia imediata sem seu consentimento.
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-next" onclick="goTo(1)">Próximo: Tipo de incidente →</button>
+    </div>
+  </div>
+
+  <!-- ── PANEL 1: TIPO E CLASSIFICAÇÃO ── -->
+  <div class="panel" id="panel-1">
+    <div class="card">
+      <div class="card-title"><div class="icon">🏷️</div>Tipo de Incidente</div>
+      <div class="form-group">
+        <label>Categoria do incidente<span class="req">*</span></label>
+        <select id="f-tipo" required onchange="checkTipo()">
+          <option value="">— Selecione a categoria —</option>
+          <option>Medicação / Prescrição / Dispensação</option>
+          <option>Vacinação / Imunização</option>
+          <option>Identificação do paciente</option>
+          <option>Queda do paciente</option>
+          <option>Lesão por pressão</option>
+          <option>Comunicação entre profissionais</option>
+          <option>Exames / Resultados / Diagnóstico</option>
+          <option>Encaminhamento / Regulação</option>
+          <option>Prontuário / Registro / Documentação</option>
+          <option>Procedimento clínico ou cirúrgico</option>
+          <option>Infecção relacionada à assistência</option>
+          <option>Situação de violência ou vulnerabilidade</option>
+          <option>Falha no acolhimento / Classificação de risco</option>
+          <option>Falha em transporte sanitário</option>
+          <option>Outro (descreva)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>O que melhor descreve esta ocorrência?<span class="req">*</span></label>
+        <div class="radio-cards">
+          <label class="radio-card">
+            <input type="radio" name="natureza" value="circunstancia">
+            <div class="radio-card-body">
+              <span class="rc-icon">⚠️</span>
+              <div><div class="rc-label">Risco identificado</div><div class="rc-sub">Situação perigosa que, se não corrigida, poderia causar dano. Não chegou ao paciente.</div></div>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="natureza" value="near-miss">
+            <div class="radio-card-body">
+              <span class="rc-icon">🔶</span>
+              <div><div class="rc-label">Quase erro (near miss)</div><div class="rc-sub">O erro chegou ao paciente mas foi interceptado antes de causar dano.</div></div>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="natureza" value="sem-dano">
+            <div class="radio-card-body">
+              <span class="rc-icon">🔷</span>
+              <div><div class="rc-label">Incidente sem dano</div><div class="rc-sub">O evento chegou ao paciente mas não causou dano perceptível.</div></div>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="natureza" value="com-dano">
+            <div class="radio-card-body">
+              <span class="rc-icon">🔴</span>
+              <div><div class="rc-label">Evento adverso (com dano)</div><div class="rc-sub">O paciente sofreu algum dano decorrente da assistência prestada.</div></div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon">🩺</div>O paciente sofreu algum dano?</div>
+      <div class="form-group">
+        <label>Grau do dano ao paciente<span class="req">*</span></label>
+        <div class="severity-grid">
+          <label class="sev-btn s0">
+            <input type="radio" name="dano" value="0" onchange="checkDano(0)">
+            <div class="sev-body"><span class="sev-em">⭕</span><span class="sev-txt">Sem dano</span></div>
+          </label>
+          <label class="sev-btn s1">
+            <input type="radio" name="dano" value="1" onchange="checkDano(1)">
+            <div class="sev-body"><span class="sev-em">🟢</span><span class="sev-txt">Leve</span></div>
+          </label>
+          <label class="sev-btn s2">
+            <input type="radio" name="dano" value="2" onchange="checkDano(2)">
+            <div class="sev-body"><span class="sev-em">🟡</span><span class="sev-txt">Moderado</span></div>
+          </label>
+          <label class="sev-btn s3">
+            <input type="radio" name="dano" value="3" onchange="checkDano(3)">
+            <div class="sev-body"><span class="sev-em">🟠</span><span class="sev-txt">Grave</span></div>
+          </label>
+          <label class="sev-btn s4">
+            <input type="radio" name="dano" value="4" onchange="checkDano(4)">
+            <div class="sev-body"><span class="sev-em">🔴</span><span class="sev-txt">Óbito</span></div>
+          </label>
+        </div>
+        <div id="gravity-alert">
+          🚨 <strong>Evento grave selecionado.</strong> Após o envio, a equipe de Segurança do Paciente da SEMUS será alertada imediatamente. Certifique-se de que a gestão da unidade já foi comunicada presencialmente.
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-back" onclick="goTo(0)">←</button>
+      <button class="btn btn-next" onclick="goTo(2)">Próximo: Descreva o evento →</button>
+    </div>
+  </div>
+
+  <!-- ── PANEL 2: DESCRIÇÃO ── -->
+  <div class="panel" id="panel-2">
+    <div class="alert alert-info">
+      <span class="alert-icon">💡</span>
+      <div><strong>Como descrever bem:</strong> Responda O quê aconteceu? Quando? Onde? O que foi feito? Evite julgamentos ou atribuição de culpa — foque nos fatos.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon">📝</div>Descrição do Ocorrido</div>
+      <div class="form-group">
+        <label>Descreva o que aconteceu<span class="req">*</span></label>
+        <textarea id="f-descricao" rows="5" placeholder="Ex: Durante a dispensação de medicamentos, o paciente recebeu uma dose diferente da prescrita. O técnico percebeu antes do uso e tomou as medidas necessárias..." maxlength="1500" oninput="countChars('f-descricao','c-desc',1500)"></textarea>
+        <div class="char-count" id="c-desc">0 / 1500 caracteres</div>
+      </div>
+      <div class="form-group">
+        <label>O que foi feito imediatamente após o evento?</label>
+        <textarea id="f-conduta" rows="3" placeholder="Ex: O paciente foi avaliado pela enfermagem, medicação correta foi providenciada e o familiar foi notificado..." maxlength="600" oninput="countChars('f-conduta','c-conduta',600)"></textarea>
+        <div class="char-count" id="c-conduta">0 / 600 caracteres</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon">🔍</div>Fatores que podem ter contribuído</div>
+      <div class="form-group">
+        <div class="form-hint" style="margin-bottom:10px">Selecione tudo que se aplica (opcional, mas muito útil para análise)</div>
+        <div class="chips" id="fatores-container">
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Falha de comunicação</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Sobrecarga de trabalho</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Protocolo inexistente</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Protocolo não seguido</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Falta de treinamento</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Estrutura física inadequada</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Equipamento com problema</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Insumo indisponível</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Prontuário incompleto</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Condição do paciente</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Fator ambiental</span>
+          <span class="chip-toggle" onclick="this.classList.toggle('on')">Distração / interrupção</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-back" onclick="goTo(1)">←</button>
+      <button class="btn btn-next" onclick="goTo(3)">Revisar antes de enviar →</button>
+    </div>
+  </div>
+
+  <!-- ── PANEL 3: REVISÃO ── -->
+  <div class="panel" id="panel-3">
+    <div class="card" id="review-card">
+      <div class="card-title"><div class="icon">✅</div>Revisão da Notificação</div>
+      <div id="review-content" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon">📋</div>Confirmação</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <label class="radio-card">
+          <input type="checkbox" id="check-veracidade" style="position:absolute;opacity:0">
+          <div class="radio-card-body" id="check-v-body" onclick="toggleCheck('check-veracidade','check-v-body')" style="cursor:pointer">
+            <span class="rc-icon">✅</span>
+            <div><div class="rc-label">Confirmo que as informações são verdadeiras</div><div class="rc-sub">Os dados relatados correspondem ao que foi observado ou vivenciado.</div></div>
+          </div>
+        </label>
+        <label class="radio-card">
+          <input type="checkbox" id="check-ciencia" style="position:absolute;opacity:0">
+          <div class="radio-card-body" id="check-c-body" onclick="toggleCheck('check-ciencia','check-c-body')" style="cursor:pointer">
+            <span class="rc-icon">🛡️</span>
+            <div><div class="rc-label">Estou ciente do caráter não punitivo</div><div class="rc-sub">Esta notificação tem finalidade exclusiva de melhoria da segurança do paciente.</div></div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-back" onclick="goTo(2)">←</button>
+      <button class="btn btn-next btn-submit" id="btn-submit" onclick="submitForm()">📤 Enviar Notificação</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div id="screen-success">
+  <div class="success-icon">✅</div>
+  <div class="success-title">Notificação enviada!</div>
+  <div class="success-sub">Sua notificação foi recebida com sucesso pelo sistema SENTINELA APS. A equipe de Segurança do Paciente da SEMUS irá analisar e dar o encaminhamento necessário.</div>
+
+  <div class="protocol-box">
+    <div class="protocol-label">Número do Protocolo</div>
+    <div class="protocol-number" id="protocol-num">NT-2025-0000</div>
+    <div class="protocol-date" id="protocol-date">Registrado em —</div>
+  </div>
+
+  <div class="success-cards" id="success-details"></div>
+
+  <div class="alert alert-safe" style="text-align:left;margin-bottom:24px">
+    <span class="alert-icon">💬</span>
+    <div><strong>Próximos passos:</strong> A equipe de qualidade da SEMUS irá triar, classificar e analisar sua notificação. Em eventos graves, o contato ocorre em até 24 horas. Guarde seu número de protocolo para acompanhamento.</div>
+  </div>
+
+  <button class="btn-novo" onclick="resetForm()">➕ Registrar outra notificação</button>
+
+  <div class="pub-footer">
+    SENTINELA APS · Sistema Municipal de Segurança do Paciente<br>
+    Secretaria Municipal de Saúde · Programa Nacional de Segurança do Paciente<br>
+    Fundamentado na RDC Anvisa nº 36/2013 e Portaria MS nº 529/2013
+  </div>
+</div>
+
+<div class="pub-footer" id="main-footer">
+  SENTINELA APS · Formulário Público de Notificação · SEMUS<br>
+  🔒 Seus dados são protegidos · LGPD aplicada · Acesso restrito à equipe de qualidade
+</div>
+
+<script>
+  let isAnon = false;
+  let currentPanel = 0;
+  let checks = { veracidade: false, ciencia: false };
+
+  // Set today as default date
+  document.getElementById('f-data').value = new Date().toISOString().split('T')[0];
+
+  function toggleAnon() {
+    isAnon = !isAnon;
+    const toggle = document.getElementById('anon-toggle');
+    const fields = document.getElementById('id-fields');
+    toggle.classList.toggle('on', isAnon);
+    fields.style.display = isAnon ? 'none' : 'block';
+  }
+
+  function checkDano(level) {
+    const alert = document.getElementById('gravity-alert');
+    alert.style.display = (level >= 3) ? 'block' : 'none';
+  }
+
+  function checkTipo() { /* could show contextual hints */ }
+
+  function countChars(fieldId, countId, max) {
+    const len = document.getElementById(fieldId).value.length;
+    document.getElementById(countId).textContent = `${len} / ${max} caracteres`;
+  }
+
+  function toggleCheck(checkId, bodyId) {
+    checks[checkId === 'check-veracidade' ? 'veracidade' : 'ciencia'] ^= true;
+    document.getElementById(bodyId).style.border = checks[checkId === 'check-veracidade' ? 'veracidade' : 'ciencia']
+      ? '2px solid var(--teal)' : '';
+    document.getElementById(bodyId).style.background = checks[checkId === 'check-veracidade' ? 'veracidade' : 'ciencia']
+      ? 'var(--teal-pale)' : '';
+  }
+
+  function goTo(n) {
+    // Validate current panel
+    if (n > currentPanel) {
+      if (!validatePanel(currentPanel)) return;
+    }
+
+    // Update panels
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + n).classList.add('active');
+
+    // Update steps
+    document.querySelectorAll('.step-tab').forEach((t, i) => {
+      t.classList.remove('active','done');
+      if (i < n) t.classList.add('done');
+      else if (i === n) t.classList.add('active');
+    });
+
+    // If going to review, build summary
+    if (n === 3) buildReview();
+
+    currentPanel = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function validatePanel(n) {
+    let ok = true;
+    const required = {
+      0: ['f-unidade','f-data','f-local'],
+      1: [],
+      2: ['f-descricao'],
+      3: []
+    };
+
+    required[n]?.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value.trim()) {
+        el.classList.add('error');
+        el.addEventListener('input', () => el.classList.remove('error'), {once:true});
+        ok = false;
+      }
+    });
+
+    if (n === 1) {
+      const nat = document.querySelector('input[name="natureza"]:checked');
+      const dano = document.querySelector('input[name="dano"]:checked');
+      if (!nat || !dano) {
+        alert('Por favor, selecione a natureza do incidente e o grau de dano.');
+        ok = false;
+      }
+    }
+
+    if (!ok) {
+      document.querySelector(`#panel-${n} input.error, #panel-${n} select.error`)?.scrollIntoView({ behavior:'smooth', block:'center' });
+    }
+    return ok;
+  }
+
+  function buildReview() {
+    const unidade = document.getElementById('f-unidade').value || '—';
+    const data = document.getElementById('f-data').value;
+    const hora = document.getElementById('f-hora').value;
+    const local = document.getElementById('f-local').value || '—';
+    const tipo = document.getElementById('f-tipo').value || '—';
+    const nat = document.querySelector('input[name="natureza"]:checked')?.value;
+    const natLabels = { circunstancia:'Risco identificado', 'near-miss':'Quase erro (near miss)', 'sem-dano':'Incidente sem dano', 'com-dano':'Evento adverso com dano' };
+    const dano = document.querySelector('input[name="dano"]:checked')?.value;
+    const danoLabels = ['Sem dano','Dano leve','Dano moderado','Dano grave','Óbito'];
+    const descricao = document.getElementById('f-descricao').value || '—';
+    const conduta = document.getElementById('f-conduta').value || 'Não informado';
+    const fatores = [...document.querySelectorAll('.chip-toggle.on')].map(c=>c.textContent).join(', ') || 'Nenhum selecionado';
+    const nome = isAnon ? '👤 Notificação anônima' : (document.getElementById('f-nome').value || 'Não informado');
+
+    document.getElementById('review-content').innerHTML = `
+      <div style="padding:12px 14px;background:var(--teal-pale);border-radius:8px;border-left:3px solid var(--teal)">
+        <div style="font-size:11px;font-weight:700;color:var(--teal-dark);text-transform:uppercase;margin-bottom:4px">🏥 Unidade</div>
+        <div style="font-size:14px;font-weight:600">${unidade}</div>
+        <div style="font-size:12px;color:var(--gray-500);margin-top:2px">${data} ${hora ? '· ' + hora : ''} · ${local}</div>
+      </div>
+      <div style="padding:12px 14px;background:var(--gray-100);border-radius:8px">
+        <div style="font-size:11px;font-weight:700;color:var(--gray-700);text-transform:uppercase;margin-bottom:4px">🏷️ Classificação</div>
+        <div style="font-size:14px;font-weight:600">${tipo}</div>
+        <div style="font-size:12px;color:var(--gray-500);margin-top:2px">${natLabels[nat] || '—'} · ${danoLabels[parseInt(dano)] || '—'}</div>
+      </div>
+      <div style="padding:12px 14px;background:var(--gray-100);border-radius:8px">
+        <div style="font-size:11px;font-weight:700;color:var(--gray-700);text-transform:uppercase;margin-bottom:4px">📝 Descrição</div>
+        <div style="font-size:13px;line-height:1.6;color:var(--gray-900)">${descricao}</div>
+      </div>
+      <div style="padding:12px 14px;background:var(--gray-100);border-radius:8px">
+        <div style="font-size:11px;font-weight:700;color:var(--gray-700);text-transform:uppercase;margin-bottom:4px">⚡ Conduta imediata</div>
+        <div style="font-size:13px;line-height:1.6;color:var(--gray-900)">${conduta}</div>
+      </div>
+      <div style="padding:12px 14px;background:var(--gray-100);border-radius:8px">
+        <div style="font-size:11px;font-weight:700;color:var(--gray-700);text-transform:uppercase;margin-bottom:4px">🔍 Fatores contribuintes</div>
+        <div style="font-size:13px;color:var(--gray-700)">${fatores}</div>
+      </div>
+      <div style="padding:12px 14px;background:var(--gray-100);border-radius:8px">
+        <div style="font-size:11px;font-weight:700;color:var(--gray-700);text-transform:uppercase;margin-bottom:4px">👤 Notificador</div>
+        <div style="font-size:13px;color:var(--gray-700)">${nome}</div>
+      </div>
+    `;
+  }
+
+  function submitForm() {
+    if (!checks.veracidade || !checks.ciencia) {
+      alert('Por favor, confirme as duas declarações antes de enviar.');
+      return;
+    }
+
+    const btn = document.getElementById('btn-submit');
+    btn.classList.add('loading');
+    btn.innerHTML = '<div class="spinner"></div> Enviando...';
+
+    // Simulate API call
+    setTimeout(() => {
+      const protocol = 'NT-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*900)+100).padStart(4,'0');
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
+
+      // Save to localStorage (simulating backend)
+      const notifications = JSON.parse(localStorage.getItem('sentinela_notifications') || '[]');
+      notifications.push({
+        id: protocol,
+        timestamp: now.toISOString(),
+        unidade: document.getElementById('f-unidade').value,
+        data: document.getElementById('f-data').value,
+        hora: document.getElementById('f-hora').value,
+        local: document.getElementById('f-local').value,
+        tipo: document.getElementById('f-tipo').value,
+        natureza: document.querySelector('input[name="natureza"]:checked')?.value,
+        dano: document.querySelector('input[name="dano"]:checked')?.value,
+        descricao: document.getElementById('f-descricao').value,
+        conduta: document.getElementById('f-conduta').value,
+        fatores: [...document.querySelectorAll('.chip-toggle.on')].map(c=>c.textContent),
+        notificador: isAnon ? 'ANÔNIMO' : (document.getElementById('f-nome').value || 'Não identificado'),
+        cargo: isAnon ? '—' : document.getElementById('f-cargo').value,
+        status: 'Em triagem',
+        isAnon: isAnon
+      });
+      localStorage.setItem('sentinela_notifications', JSON.stringify(notifications));
+
+      // Show success
+      document.getElementById('main-content').style.display = 'none';
+      document.getElementById('main-footer').style.display = 'none';
+      document.querySelector('.steps-bar').style.display = 'none';
+      document.querySelector('.pub-hero').style.display = 'none';
+      document.getElementById('screen-success').style.display = 'block';
+
+      document.getElementById('protocol-num').textContent = protocol;
+      document.getElementById('protocol-date').textContent = 'Registrado em ' + dateStr;
+
+      const dano = document.querySelector('input[name="dano"]:checked')?.value;
+      const danoLabels = ['Sem dano','Dano leve','Dano moderado','🟠 Dano grave — alerta enviado','🔴 Óbito — alerta enviado'];
+      const isGrave = parseInt(dano) >= 3;
+
+      document.getElementById('success-details').innerHTML = `
+        <div class="scard"><span class="scard-icon">🏥</span><div><div class="scard-label">Unidade</div><div class="scard-value">${document.getElementById('f-unidade').value.split('—')[0]}</div></div></div>
+        <div class="scard"><span class="scard-icon">🏷️</span><div><div class="scard-label">Tipo</div><div class="scard-value">${document.getElementById('f-tipo').value || '—'}</div></div></div>
+        <div class="scard"><span class="scard-icon">🩺</span><div><div class="scard-label">Grau de dano</div><div class="scard-value" style="color:${isGrave?'var(--red)':'inherit'}">${danoLabels[parseInt(dano)]||'—'}</div></div></div>
+        <div class="scard"><span class="scard-icon">📊</span><div><div class="scard-label">Status</div><div class="scard-value">Em triagem — SEMUS</div></div></div>
+      `;
+
+      if (isGrave) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-warning';
+        alertDiv.style.textAlign = 'left';
+        alertDiv.innerHTML = '<span class="alert-icon">🚨</span><div><strong>Evento grave registrado.</strong> A equipe de Segurança do Paciente da SEMUS foi alertada automaticamente e entrará em contato em até 24 horas. Se necessário, comunique pessoalmente a gestão da unidade.</div>';
+        document.getElementById('screen-success').insertBefore(alertDiv, document.querySelector('.success-cards'));
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 2000);
+  }
+
+  function resetForm() {
+    document.getElementById('screen-success').style.display = 'none';
+    document.getElementById('main-content').style.display = 'block';
+    document.getElementById('main-footer').style.display = 'block';
+    document.querySelector('.steps-bar').style.display = 'block';
+    document.querySelector('.pub-hero').style.display = 'block';
+    document.getElementById('btn-submit').classList.remove('loading');
+    document.getElementById('btn-submit').innerHTML = '📤 Enviar Notificação';
+    goTo(0);
+    document.getElementById('f-data').value = new Date().toISOString().split('T')[0];
+    document.getElementById('f-descricao').value = '';
+    document.getElementById('f-conduta').value = '';
+    document.querySelectorAll('.chip-toggle').forEach(c => c.classList.remove('on'));
+    document.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+    document.getElementById('gravity-alert').style.display = 'none';
+    checks = { veracidade: false, ciencia: false };
+    document.getElementById('check-v-body').style = '';
+    document.getElementById('check-c-body').style = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENTINELA APS — Painel SEMUS</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --navy-mid: #1B2D42;
+    --blue: #005A9C;
+    --blue-light: #0078D4;
+    --blue-pale: #EBF3FB;
+    --accent: #00B4D8;
+    --red: #A4262C;
+    --red-light: #FDE7E9;
+    --orange: #C4501A;
+    --orange-light: #FEF0E8;
+    --yellow: #8A6C00;
+    --yellow-bg: #FFF8DC;
+    --green: #107C10;
+    --green-light: #DFF6DD;
+    --gray-900: #1A1A2E;
+    --gray-700: #3D3D5C;
+    --gray-500: #6B6B8A;
+    --gray-300: #D0D0E0;
+    --gray-100: #F4F4F8;
+    --white: #FFFFFF;
+    --sidebar-w: 248px;
+    --header-h: 58px;
+    --radius: 8px;
+    --shadow: 0 2px 10px rgba(13,27,42,0.10);
+    --shadow-md: 0 4px 20px rgba(13,27,42,0.14);
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font); background: var(--gray-100); color: var(--gray-900); }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh; display: flex;
+    background: var(--navy);
+    align-items: center; justify-content: center;
+    padding: 20px; position: relative; overflow: hidden;
+  }
+  #login-screen::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(0,90,156,0.3) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(0,180,216,0.15) 0%, transparent 50%);
+  }
+  .login-box {
+    background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 48px 44px; width: 100%; max-width: 420px;
+    position: relative; z-index: 1; box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+  }
+  .login-logo {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 36px;
+  }
+  .login-logo-icon {
+    width: 46px; height: 46px; background: var(--blue);
+    border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; font-weight: 800; color: white;
+    box-shadow: 0 4px 16px rgba(0,90,156,0.4);
+  }
+  .login-logo-text { color: white; }
+  .login-logo-name { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+  .login-logo-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 1px; }
+  .login-restricted {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(164,38,44,0.2); border: 1px solid rgba(164,38,44,0.4);
+    color: #ff9999; padding: 5px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+    text-transform: uppercase; margin-bottom: 24px;
+  }
+  .login-box h2 { font-size: 22px; font-weight: 700; color: white; margin-bottom: 6px; }
+  .login-box p { font-size: 13px; color: rgba(255,255,255,0.45); margin-bottom: 28px; }
+  .lf-group { margin-bottom: 18px; }
+  .lf-group label { display: block; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .lf-group input, .lf-group select {
+    width: 100%; padding: 13px 15px;
+    background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius); font-family: var(--font); font-size: 14px;
+    color: white; outline: none; transition: border-color 0.2s;
+    appearance: none; -webkit-appearance: none;
+  }
+  .lf-group input::placeholder { color: rgba(255,255,255,0.3); }
+  .lf-group input:focus, .lf-group select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,180,216,0.15); }
+  .lf-group select option { background: var(--navy-mid); color: white; }
+  .btn-login {
+    width: 100%; padding: 14px; background: var(--blue-light);
+    color: white; border: none; border-radius: var(--radius);
+    font-family: var(--font); font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; margin-top: 4px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-login:hover { background: var(--blue); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,90,156,0.4); }
+  .login-footer { margin-top: 24px; text-align: center; font-size: 11px; color: rgba(255,255,255,0.3); line-height: 1.8; }
+
+  /* ── APP SHELL ── */
+  #app { display: none; min-height: 100vh; }
+
+  /* HEADER */
+  .hdr {
+    height: var(--header-h); background: var(--navy);
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; padding: 0 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .hdr-brand { width: var(--sidebar-w); display: flex; align-items: center; gap: 10px; }
+  .hdr-logo { width: 32px; height: 32px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: white; }
+  .hdr-name { font-size: 15px; font-weight: 700; color: white; letter-spacing: 0.3px; }
+  .hdr-sub { font-size: 10px; color: rgba(255,255,255,0.4); }
+  .hdr-right { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+  .hdr-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(164,38,44,0.25); border: 1px solid rgba(164,38,44,0.5);
+    color: #ff9999; padding: 5px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    animation: glow 2.5s infinite;
+  }
+  @keyframes glow { 0%,100%{box-shadow:0 0 0 0 rgba(164,38,44,0)} 50%{box-shadow:0 0 0 3px rgba(164,38,44,0.25)} }
+  .hdr-user { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+  .hdr-av { width: 32px; height: 32px; background: var(--blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; }
+  .hdr-uname { font-size: 13px; font-weight: 600; color: white; }
+  .hdr-urole { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w); background: var(--navy-mid);
+    position: fixed; top: var(--header-h); bottom: 0; left: 0;
+    overflow-y: auto; z-index: 90;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    padding-bottom: 20px;
+  }
+  .sidebar::-webkit-scrollbar { width: 3px; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+  .nav-grp { padding: 20px 12px 4px; }
+  .nav-grp-label { font-size: 9.5px; font-weight: 600; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1.5px; padding: 0 8px; margin-bottom: 6px; }
+  .nav-it {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 12px; border-radius: 7px;
+    color: rgba(255,255,255,0.55); font-size: 13px;
+    cursor: pointer; transition: all 0.15s; margin-bottom: 2px;
+  }
+  .nav-it:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.9); }
+  .nav-it.active { background: var(--blue); color: white; font-weight: 600; }
+  .nav-ic { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+  .nbadge { margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+  .nb-red { background: var(--red); color: white; }
+  .nb-yellow { background: #b58800; color: white; }
+
+  /* MAIN */
+  .main { margin-left: var(--sidebar-w); margin-top: var(--header-h); padding: 28px 28px; min-height: calc(100vh - var(--header-h)); }
+
+  /* SCREENS */
+  .sc { display: none; }
+  .sc.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+  /* PAGE HDR */
+  .ph { margin-bottom: 24px; }
+  .ph h1 { font-size: 24px; font-weight: 700; color: var(--gray-900); letter-spacing: -0.3px; }
+  .ph p { font-size: 13px; color: var(--gray-500); margin-top: 3px; }
+  .ph-row { display: flex; align-items: flex-start; justify-content: space-between; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: var(--radius); font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--blue-light); color: white; }
+  .btn-primary:hover { background: var(--blue); }
+  .btn-ghost { background: white; color: var(--gray-700); border: 1.5px solid var(--gray-300); }
+  .btn-ghost:hover { background: var(--blue-pale); border-color: var(--blue-light); color: var(--blue); }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-success { background: var(--green); color: white; }
+  .btn-sm { padding: 6px 13px; font-size: 12px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* STAT CARDS */
+  .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 22px; }
+  .stat {
+    background: white; border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow); border-top: 3px solid transparent;
+    position: relative; overflow: hidden;
+  }
+  .stat.blue { border-top-color: var(--blue-light); }
+  .stat.red { border-top-color: var(--red); }
+  .stat.yellow { border-top-color: #c9a800; }
+  .stat.green { border-top-color: var(--green); }
+  .stat-lbl { font-size: 11px; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 8px; }
+  .stat-val { font-size: 30px; font-weight: 700; color: var(--gray-900); font-family: var(--mono); line-height: 1; margin-bottom: 5px; }
+  .stat-sub { font-size: 12px; color: var(--gray-500); }
+  .stat-sub.up { color: var(--green); font-weight: 600; }
+  .stat-sub.dn { color: var(--red); font-weight: 600; }
+
+  /* CARD */
+  .card { background: white; border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--gray-900); margin-bottom: 4px; }
+  .card-sub { font-size: 12px; color: var(--gray-500); margin-bottom: 16px; }
+
+  /* ALERT BANNERS */
+  .banner { display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; border-radius: var(--radius); margin-bottom: 16px; }
+  .banner-crit { background: var(--red-light); border: 1px solid #f5c6c8; }
+  .banner-warn { background: var(--yellow-bg); border: 1px solid #ffe082; }
+  .banner-info { background: var(--blue-pale); border: 1px solid #b8d4ef; }
+  .banner-ic { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .banner-body { flex: 1; }
+  .banner-title { font-size: 13px; font-weight: 700; }
+  .banner-desc { font-size: 12px; color: var(--gray-700); margin-top: 2px; line-height: 1.5; }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.7px; padding: 10px 14px; background: var(--gray-100); border-bottom: 1px solid var(--gray-300); white-space: nowrap; }
+  td { padding: 11px 14px; font-size: 13px; border-bottom: 1px solid #f0f0f6; vertical-align: middle; }
+  tr:hover td { background: var(--blue-pale); cursor: pointer; }
+  tr:last-child td { border-bottom: none; }
+
+  /* BADGES */
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .tag::before { content: ''; width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .t-red { background: var(--red-light); color: var(--red); } .t-red::before { background: var(--red); }
+  .t-orange { background: var(--orange-light); color: var(--orange); } .t-orange::before { background: var(--orange); }
+  .t-yellow { background: var(--yellow-bg); color: var(--yellow); } .t-yellow::before { background: #c9a800; }
+  .t-green { background: var(--green-light); color: var(--green); } .t-green::before { background: var(--green); }
+  .t-blue { background: var(--blue-pale); color: var(--blue); } .t-blue::before { background: var(--blue); }
+  .t-gray { background: var(--gray-100); color: var(--gray-500); } .t-gray::before { background: var(--gray-300); }
+
+  /* SEMAPHORE */
+  .sem { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+  .sem-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  /* FORM */
+  .fg { margin-bottom: 16px; }
+  .fg label { display: block; font-size: 11px; font-weight: 600; color: var(--gray-700); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .fg input, .fg select, .fg textarea {
+    width: 100%; padding: 10px 13px;
+    border: 1.5px solid var(--gray-300); border-radius: var(--radius);
+    font-family: var(--font); font-size: 13px; color: var(--gray-900);
+    background: white; outline: none; transition: border-color 0.2s;
+  }
+  .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--blue-light); box-shadow: 0 0 0 3px rgba(0,120,212,0.1); }
+  .fg textarea { resize: vertical; min-height: 80px; }
+  .fgrid { display: grid; gap: 14px; }
+  .fg2 { grid-template-columns: 1fr 1fr; }
+  .fg3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* PROGRESS */
+  .prog { height: 7px; background: var(--gray-100); border-radius: 4px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 4px; }
+
+  /* TABS */
+  .tabs { display: flex; border-bottom: 2px solid var(--gray-300); margin-bottom: 22px; gap: 2px; }
+  .tab { padding: 9px 16px; font-size: 13px; font-weight: 500; color: var(--gray-500); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+  .tab:hover { color: var(--blue); }
+  .tab.active { color: var(--blue); font-weight: 700; border-bottom-color: var(--blue); }
+
+  /* TIMELINE */
+  .tl { padding-left: 26px; position: relative; }
+  .tl::before { content: ''; position: absolute; left: 9px; top: 5px; bottom: 5px; width: 2px; background: var(--gray-300); }
+  .tl-item { position: relative; margin-bottom: 18px; }
+  .tl-dot { position: absolute; left: -21px; top: 4px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid white; }
+  .tl-done { background: var(--green); box-shadow: 0 0 0 2px var(--green); }
+  .tl-active { background: var(--blue-light); box-shadow: 0 0 0 2px var(--blue-light); }
+  .tl-pend { background: var(--gray-300); box-shadow: 0 0 0 2px var(--gray-300); }
+  .tl-title { font-size: 13px; font-weight: 600; }
+  .tl-sub { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+
+  /* DETAIL HEADER */
+  .dh { background: var(--navy); color: white; border-radius: var(--radius); padding: 22px 26px; margin-bottom: 18px; }
+  .dh-proto { font-size: 11px; opacity: 0.5; font-family: var(--mono); letter-spacing: 1.5px; margin-bottom: 5px; text-transform: uppercase; }
+  .dh-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; line-height: 1.3; }
+  .dh-meta { display: flex; gap: 18px; flex-wrap: wrap; }
+  .dh-mi { font-size: 12px; opacity: 0.65; display: flex; align-items: center; gap: 5px; }
+
+  /* FILTERS BAR */
+  .filters { background: white; border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .filters input, .filters select { padding: 8px 12px; border: 1.5px solid var(--gray-300); border-radius: var(--radius); font-family: var(--font); font-size: 13px; outline: none; }
+  .filters input:focus, .filters select:focus { border-color: var(--blue-light); }
+  .f-search { flex: 1; min-width: 200px; }
+
+  /* BAR CHART */
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; padding-top: 8px; }
+  .bar-it { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .bar-body { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.4s; }
+  .bar-lbl { font-size: 10px; color: var(--gray-500); text-align: center; }
+  .bar-v { font-size: 11px; font-weight: 700; font-family: var(--mono); }
+
+  /* INDICATOR */
+  .kpi { display: flex; flex-direction: column; gap: 12px; }
+  .kpi-row { display: flex; align-items: center; gap: 10px; }
+  .kpi-name { font-size: 12px; color: var(--gray-700); width: 160px; flex-shrink: 0; }
+  .kpi-bar { flex: 1; }
+  .kpi-val { font-size: 12px; font-weight: 700; width: 40px; text-align: right; font-family: var(--mono); }
+
+  /* NOTIFICATION DETAIL CARD */
+  .detail-field { margin-bottom: 16px; }
+  .detail-label { font-size: 11px; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px; }
+  .detail-value { font-size: 14px; color: var(--gray-900); line-height: 1.6; }
+  .detail-value.mono { font-family: var(--mono); }
+
+  /* ACTION ITEM */
+  .action-item { border: 1.5px solid var(--gray-300); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
+  .action-head { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .action-body { padding: 14px 16px; border-top: 1px solid var(--gray-100); display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  .ab-lbl { font-size: 11px; color: var(--gray-500); font-weight: 600; text-transform: uppercase; margin-bottom: 3px; }
+  .ab-val { font-size: 13px; font-weight: 600; }
+
+  /* RANKING */
+  .rank-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gray-100); }
+  .rank-n { width: 22px; font-size: 12px; font-weight: 700; color: var(--gray-500); font-family: var(--mono); flex-shrink: 0; }
+  .rank-info { flex: 1; }
+  .rank-name { font-size: 13px; font-weight: 600; }
+  .rank-sub { font-size: 11px; color: var(--gray-500); }
+  .rank-bar-w { width: 90px; flex-shrink: 0; }
+
+  /* MODAL */
+  .overlay { position: fixed; inset: 0; background: rgba(13,27,42,0.6); z-index: 200; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(3px); }
+  .overlay.hidden { display: none; }
+  .modal { background: white; border-radius: 12px; padding: 30px; width: 500px; max-width: 95vw; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+  .modal h3 { font-size: 17px; font-weight: 700; margin-bottom: 5px; }
+  .modal-sub { font-size: 13px; color: var(--gray-500); margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* TOAST */
+  .toasts { position: fixed; bottom: 20px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: var(--navy); color: white; padding: 11px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-md); display: flex; align-items: center; gap: 9px; animation: slideR 0.3s ease; min-width: 260px; }
+  .toast.t-ok { border-left: 3px solid var(--green); }
+  .toast.t-warn { border-left: 3px solid #c9a800; }
+  .toast.t-err { border-left: 3px solid var(--red); }
+  @keyframes slideR { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+  /* PROFILE CHIPS */
+  .pchip { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1.5px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.06); transition: all 0.15s; }
+  .pchip:hover, .pchip.on { border-color: var(--accent); color: var(--accent); background: rgba(0,180,216,0.1); }
+
+  /* UNIDADE SILENCIOSA ALERT */
+  .silent-unit { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--red-light); border: 1px solid #f5c6c8; border-radius: 8px; margin-bottom: 8px; }
+  .silent-name { font-size: 13px; font-weight: 600; color: var(--red); }
+  .silent-sub { font-size: 11px; color: #c55; margin-top: 1px; }
+
+  /* RESPONSIVE */
+  @media(max-width:900px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .fg2, .fg3 { grid-template-columns: 1fr; }
+  }
+
+  /* EXPORT ROW */
+  .export-btn { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1.5px solid var(--gray-300); border-radius: var(--radius); font-size: 12px; font-weight: 600; cursor: pointer; color: var(--gray-700); transition: all 0.15s; background: white; }
+  .export-btn:hover { border-color: var(--blue-light); color: var(--blue); background: var(--blue-pale); }
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">S</div>
+      <div class="login-logo-text">
+        <div class="login-logo-name">SENTINELA APS</div>
+        <div class="login-logo-sub">Painel Administrativo · SEMUS</div>
+      </div>
+    </div>
+    <div class="login-restricted">🔒 Acesso restrito · SEMUS</div>
+    <h2>Acesso ao painel</h2>
+    <p>Área exclusiva para equipe autorizada da Secretaria Municipal de Saúde</p>
+    <div class="lf-group">
+      <label>E-mail institucional</label>
+      <input type="email" id="l-email" placeholder="usuario@semus.gov.br" value="ana.lima@semus.gov.br">
+    </div>
+    <div class="lf-group">
+      <label>Senha</label>
+      <input type="password" id="l-senha" placeholder="••••••••" value="••••••••">
+    </div>
+    <div class="lf-group">
+      <label>Perfil de acesso</label>
+      <select id="l-perfil">
+        <option>NSP Municipal — Referência de Segurança do Paciente</option>
+        <option>Superintendência da Qualidade</option>
+        <option>Gerente de Unidade</option>
+        <option>Administrador do Sistema</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
+      <div class="pchip on" onclick="selP(this,'NSP Municipal')">NSP Municipal</div>
+      <div class="pchip" onclick="selP(this,'Superintendência')">Superintendência</div>
+      <div class="pchip" onclick="selP(this,'Gerente')">Gerente</div>
+      <div class="pchip" onclick="selP(this,'Administrador')">Administrador</div>
+    </div>
+    <button class="btn-login" onclick="doLogin()">🔐 Entrar no Painel SEMUS</button>
+    <div class="login-footer">
+      🔒 Acesso monitorado e auditado · LGPD aplicada<br>
+      Dados de saúde sob sigilo profissional · RDC Anvisa nº 36/2013<br>
+      Área exclusiva para servidores da SEMUS autorizados
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-brand">
+      <div class="hdr-logo">S</div>
+      <div><div class="hdr-name">SENTINELA APS</div><div class="hdr-sub">Painel SEMUS · Restrito</div></div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-badge" onclick="showSc('notificacoes')">🚨 3 alertas críticos</div>
+      <div class="hdr-user">
+        <div style="text-align:right"><div class="hdr-uname" id="h-user">Ana Beatriz Lima</div><div class="hdr-urole" id="h-role">NSP Municipal</div></div>
+        <div class="hdr-av" id="h-av">AB</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-grp">
+      <div class="nav-grp-label">Visão Geral</div>
+      <div class="nav-it active" onclick="showSc('dashboard')"><span class="nav-ic">📊</span>Dashboard</div>
+    </div>
+    <div class="nav-grp">
+      <div class="nav-grp-label">Notificações</div>
+      <div class="nav-it" onclick="showSc('notificacoes')"><span class="nav-ic">📋</span>Todas as notificações<span class="nbadge nb-red">12</span></div>
+      <div class="nav-it" onclick="showSc('triagem')"><span class="nav-ic">🔍</span>Em triagem<span class="nbadge nb-red">5</span></div>
+    </div>
+    <div class="nav-grp">
+      <div class="nav-grp-label">Gestão</div>
+      <div class="nav-it" onclick="showSc('investigacao')"><span class="nav-ic">🔬</span>Investigações<span class="nbadge nb-yellow">4</span></div>
+      <div class="nav-it" onclick="showSc('planos')"><span class="nav-ic">✅</span>Planos de ação<span class="nbadge nb-yellow">7</span></div>
+      <div class="nav-it" onclick="showSc('monitoramento')"><span class="nav-ic">📡</span>Monitoramento</div>
+    </div>
+    <div class="nav-grp">
+      <div class="nav-grp-label">Análise</div>
+      <div class="nav-it" onclick="showSc('indicadores')"><span class="nav-ic">📈</span>Indicadores</div>
+      <div class="nav-it" onclick="showSc('relatorios')"><span class="nav-ic">📄</span>Relatórios</div>
+    </div>
+    <div class="nav-grp">
+      <div class="nav-grp-label">Sistema</div>
+      <div class="nav-it" onclick="showSc('link-publico')"><span class="nav-ic">🔗</span>Link público · UBS</div>
+      <div class="nav-it" onclick="showSc('admin')"><span class="nav-ic">⚙️</span>Administração</div>
+      <div class="nav-it" onclick="doLogout()"><span class="nav-ic">🚪</span>Sair</div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="sc active" id="sc-dashboard">
+      <div class="ph-row">
+        <div class="ph" style="margin-bottom:0"><h1>Dashboard Municipal</h1><p>Painel executivo · Segurança do Paciente · APS · Maio 2025</p></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" onclick="showToast('ok','Exportando dados...')">📥 Exportar</button>
+          <button class="btn btn-primary btn-sm" onclick="showSc('triagem')">🔍 Triagem pendente (5)</button>
+        </div>
+      </div><br>
+
+      <div class="banner banner-crit">
+        <span class="banner-ic">🚨</span>
+        <div class="banner-body"><div class="banner-title">EVENTO GRAVE — UBS Central · Investigação obrigatória em 24h</div><div class="banner-desc">NT-2025-0127 · Erro de medicação com dano grave · Notificado há 2h · Clique para abrir investigação</div></div>
+        <button class="btn btn-danger btn-sm" onclick="showSc('investigacao')">Abrir</button>
+      </div>
+      <div class="banner banner-warn">
+        <span class="banner-ic">⏰</span>
+        <div class="banner-body"><div class="banner-title">7 planos de ação com prazo vencido</div><div class="banner-desc">USF Vila Nova (3) · UBS Jardim América (2) · UBS Centro (2)</div></div>
+        <button class="btn btn-sm btn-ghost" onclick="showSc('planos')">Ver planos</button>
+      </div>
+      <div class="banner banner-warn">
+        <span class="banner-ic">🔇</span>
+        <div class="banner-body"><div class="banner-title">UBS Horizonte — Unidade silenciosa há 32 dias</div><div class="banner-desc">Nenhuma notificação registrada. Risco de subnotificação. Considere visita técnica ou capacitação.</div></div>
+        <button class="btn btn-sm btn-ghost">Contatar</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat blue"><div class="stat-lbl">Notificações (mai/25)</div><div class="stat-val">127</div><div class="stat-sub up">▲ 18% vs abril</div></div>
+        <div class="stat red"><div class="stat-lbl">Eventos com dano</div><div class="stat-val">23</div><div class="stat-sub">18% · 2 graves</div></div>
+        <div class="stat yellow"><div class="stat-lbl">Planos pendentes</div><div class="stat-val">31</div><div class="stat-sub dn">▼ 7 vencidos</div></div>
+        <div class="stat green"><div class="stat-lbl">Taxa de resolução</div><div class="stat-val">71%</div><div class="stat-sub up">▲ 5% vs abril</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px">
+        <div class="card">
+          <div class="card-title">Notificações por categoria · Maio 2025</div>
+          <div class="card-sub">127 notificações recebidas</div>
+          <div class="kpi">
+            <div class="kpi-row"><span class="kpi-name">Medicação</span><div class="kpi-bar"><div class="prog"><div class="prog-fill" style="width:68%;background:var(--red)"></div></div></div><span class="kpi-val" style="color:var(--red)">34</span></div>
+            <div class="kpi-row"><span class="kpi-name">Comunicação</span><div class="kpi-bar"><div class="prog"><div class="prog-fill" style="width:48%;background:var(--orange)"></div></div></div><span class="kpi-val">24</span></div>
+            <div class="kpi-row"><span class="kpi-name">Identificação</span><div class="kpi-bar"><div class="prog"><div class="prog-fill" style="width:38%;background:#c9a800"></div></div></div><span class="kpi-val">19</span></div>
+            <div class="kpi-row"><span class="kpi-name">Vacinação</span><div class="kpi-bar"><div class="prog"><div class="prog-fill" style="width:30%;background:var(--blue-light)"></div></div></div><span class="kpi-val">15</span></div>
+            <div class="kpi-row"><span class="kpi-name">Queda</span><div class="kpi-bar"><div class="prog"><div class="prog-fill" style="width:24%;background:var(--blue)"></div></div></div><span class="kpi-val">12</span></div>
+            <div class="kpi-row"><span class="kpi-name">Outros</span><div class="kpi-bar"><div class="prog"><div class="prog-fill" style="width:18%;background:var(--gray-300)"></div></div></div><span class="kpi-val">23</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ranking · Cultura de Notificação</div>
+          <div class="card-sub">Por volume no período</div>
+          <div class="rank-row"><div class="rank-n">1</div><div class="rank-info"><div class="rank-name">USF Vila Nova</div><div class="rank-sub">22 notif.</div></div><div class="rank-bar-w"><div class="prog"><div class="prog-fill" style="width:100%;background:var(--green)"></div></div></div></div>
+          <div class="rank-row"><div class="rank-n">2</div><div class="rank-info"><div class="rank-name">UBS Central</div><div class="rank-sub">18 notif.</div></div><div class="rank-bar-w"><div class="prog"><div class="prog-fill" style="width:82%;background:var(--blue-light)"></div></div></div></div>
+          <div class="rank-row"><div class="rank-n">3</div><div class="rank-info"><div class="rank-name">USF Jardim Sol</div><div class="rank-sub">15 notif.</div></div><div class="rank-bar-w"><div class="prog"><div class="prog-fill" style="width:68%;background:var(--blue)"></div></div></div></div>
+          <div class="rank-row"><div class="rank-n">4</div><div class="rank-info"><div class="rank-name">UBS Norte</div><div class="rank-sub">11 notif.</div></div><div class="rank-bar-w"><div class="prog"><div class="prog-fill" style="width:50%;background:#c9a800"></div></div></div></div>
+          <div class="rank-row" style="border-bottom:none">
+            <div class="rank-n">⚠</div>
+            <div class="rank-info"><div class="rank-name" style="color:var(--red)">UBS Horizonte</div><div class="rank-sub" style="color:var(--red)">0 notif. — SILENCIOSA</div></div>
+            <div class="rank-bar-w"><div class="prog"><div class="prog-fill" style="width:0%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px">
+        <div class="card">
+          <div class="card-title">Status geral</div>
+          <div class="card-sub" style="margin-bottom:12px">Todas as notificações</div>
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--red-light);border-radius:6px;border-left:3px solid var(--red)"><span style="font-size:12px;font-weight:600;color:var(--red)">🔴 Em triagem</span><span style="font-family:var(--mono);font-weight:700;color:var(--red)">5</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--yellow-bg);border-radius:6px;border-left:3px solid #c9a800"><span style="font-size:12px;font-weight:600;color:var(--yellow)">🟡 Em investigação</span><span style="font-family:var(--mono);font-weight:700">8</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--blue-pale);border-radius:6px;border-left:3px solid var(--blue-light)"><span style="font-size:12px;font-weight:600;color:var(--blue)">🔵 Plano em andamento</span><span style="font-family:var(--mono);font-weight:700;color:var(--blue)">18</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--green-light);border-radius:6px;border-left:3px solid var(--green)"><span style="font-size:12px;font-weight:600;color:var(--green)">🟢 Encerradas</span><span style="font-family:var(--mono);font-weight:700;color:var(--green)">96</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">KPIs de desempenho</div>
+          <div class="card-sub" style="margin-bottom:12px">Mês atual</div>
+          <div class="kpi">
+            <div class="kpi-row"><span class="kpi-name">Investigadas</span><div class="kpi-bar"><div class="prog"><div class="prog-fill" style="width:78%;background:var(--green)"></div></div></div><span class="kpi-val" style="color:var(--green)">78%</span></div>
+            <div class="kpi-row"><span class="kpi-name">Planos concluídos</span><div class="kpi-bar"><div class="prog"><div class="prog-fill" style="width:71%;background:var(--blue-light)"></div></div></div><span class="kpi-val">71%</span></div>
+            <div class="kpi-row"><span class="kpi-name">Tm médio (dias)</span><div class="kpi-bar"><div class="prog"><div class="prog-fill" style="width:57%;background:#c9a800"></div></div></div><span class="kpi-val" style="color:var(--yellow)">11.4</span></div>
+            <div class="kpi-row"><span class="kpi-name">Reincidências</span><div class="kpi-bar"><div class="prog"><div class="prog-fill" style="width:20%;background:var(--red)"></div></div></div><span class="kpi-val" style="color:var(--red)">8</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Tendência mensal</div>
+          <div class="card-sub" style="margin-bottom:8px">Notificações Jan–Mai 2025</div>
+          <div class="bars">
+            <div class="bar-it"><span class="bar-v">61</span><div class="bar-body" style="height:48%;background:var(--blue-pale);border-radius:3px 3px 0 0"></div><span class="bar-lbl">Jan</span></div>
+            <div class="bar-it"><span class="bar-v">74</span><div class="bar-body" style="height:58%;background:var(--blue-pale);border-radius:3px 3px 0 0"></div><span class="bar-lbl">Fev</span></div>
+            <div class="bar-it"><span class="bar-v">88</span><div class="bar-body" style="height:70%;background:#90CAF9;border-radius:3px 3px 0 0"></div><span class="bar-lbl">Mar</span></div>
+            <div class="bar-it"><span class="bar-v">103</span><div class="bar-body" style="height:82%;background:var(--blue-light);border-radius:3px 3px 0 0"></div><span class="bar-lbl">Abr</span></div>
+            <div class="bar-it"><span class="bar-v">127</span><div class="bar-body" style="height:100%;background:var(--blue);border-radius:3px 3px 0 0"></div><span class="bar-lbl">Mai★</span></div>
+          </div>
+          <div style="font-size:11px;color:var(--green);font-weight:600;margin-top:6px;text-align:center">▲ Crescimento indica cultura de segurança</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NOTIFICAÇÕES ── -->
+    <div class="sc" id="sc-notificacoes">
+      <div class="ph-row"><div class="ph" style="margin-bottom:0"><h1>Notificações recebidas</h1><p>Todas as ocorrências registradas pelas unidades APS</p></div>
+        <div class="btn-row">
+          <button class="export-btn" onclick="showToast('ok','Exportando Excel...')">📊 Excel</button>
+          <button class="export-btn" onclick="showToast('ok','Exportando PDF...')">📄 PDF</button>
+          <button class="export-btn" onclick="showToast('ok','Exportando CSV...')">🗂️ CSV</button>
+        </div>
+      </div><br>
+      <div class="filters">
+        <input class="f-search" placeholder="🔍 Buscar protocolo, tipo, unidade...">
+        <select><option>Todos os status</option><option>Em triagem</option><option>Em investigação</option><option>Plano em andamento</option><option>Encerrado</option></select>
+        <select><option>Todas as unidades</option><option>UBS Central</option><option>USF Vila Nova</option><option>UBS Norte</option></select>
+        <select><option>Todo período</option><option>Maio 2025</option><option>Abril 2025</option></select>
+        <select><option>Qualquer dano</option><option>Sem dano</option><option>Near miss</option><option>Dano leve</option><option>Dano grave</option></select>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Protocolo</th><th>Recebido</th><th>Unidade</th><th>Tipo</th><th>Natureza</th><th>Dano</th><th>Notificador</th><th>Status</th><th>Prazo</th><th>Ação</th></tr></thead>
+            <tbody id="notif-table">
+              <tr onclick="showSc('detalhe')">
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--blue)">NT-2025-0127</span></td>
+                <td style="font-size:12px">07/05 · 10:32</td>
+                <td style="font-size:12px">UBS Central</td>
+                <td><span class="tag t-red">Medicação</span></td>
+                <td style="font-size:12px">Evento adverso</td>
+                <td><span class="sem"><span class="sem-dot" style="background:var(--red)"></span><span style="color:var(--red);font-weight:700">Grave</span></span></td>
+                <td style="font-size:12px">👤 Anônimo</td>
+                <td><span class="tag t-yellow">Em triagem</span></td>
+                <td><span style="font-size:11px;color:var(--red);font-weight:700">⚠ 24h</span></td>
+                <td><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showSc('detalhe')">Abrir</button></td>
+              </tr>
+              <tr onclick="showSc('detalhe')">
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--blue)">NT-2025-0126</span></td>
+                <td style="font-size:12px">06/05 · 14:15</td>
+                <td style="font-size:12px">USF Vila Nova</td>
+                <td><span class="tag t-blue">Vacinação</span></td>
+                <td style="font-size:12px">Near miss</td>
+                <td><span class="sem"><span class="sem-dot" style="background:var(--green)"></span>Sem dano</span></td>
+                <td style="font-size:12px">Enf. Maria S.</td>
+                <td><span class="tag t-blue">Em investigação</span></td>
+                <td style="font-size:12px">12/05</td>
+                <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showSc('investigacao')">Investigar</button></td>
+              </tr>
+              <tr onclick="showSc('detalhe')">
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--blue)">NT-2025-0125</span></td>
+                <td style="font-size:12px">05/05 · 09:48</td>
+                <td style="font-size:12px">UBS Norte</td>
+                <td><span class="tag t-yellow">Comunicação</span></td>
+                <td style="font-size:12px">Incidente s/ dano</td>
+                <td><span class="sem"><span class="sem-dot" style="background:var(--green)"></span>Sem dano</span></td>
+                <td style="font-size:12px">Dr. Carlos M.</td>
+                <td><span class="tag t-blue">Plano em andamento</span></td>
+                <td style="font-size:12px">20/05</td>
+                <td><button class="btn btn-ghost btn-sm">Plano</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--blue)">NT-2025-0124</span></td>
+                <td style="font-size:12px">04/05 · 16:22</td>
+                <td style="font-size:12px">USF Jardim Sol</td>
+                <td><span class="tag t-gray">Identificação</span></td>
+                <td style="font-size:12px">Near miss</td>
+                <td><span class="sem"><span class="sem-dot" style="background:#c9a800"></span>Leve</span></td>
+                <td style="font-size:12px">👤 Anônimo</td>
+                <td><span class="tag t-green">Encerrado</span></td>
+                <td style="font-size:12px">—</td>
+                <td><button class="btn btn-ghost btn-sm">Ver</button></td>
+              </tr>
+              <tr onclick="showSc('detalhe')">
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--blue)">NT-2025-0123</span></td>
+                <td style="font-size:12px">03/05 · 11:05</td>
+                <td style="font-size:12px">UBS Central</td>
+                <td><span class="tag t-red">Queda</span></td>
+                <td style="font-size:12px">Evento adverso</td>
+                <td><span class="sem"><span class="sem-dot" style="background:var(--orange)"></span><span style="color:var(--orange)">Moderado</span></span></td>
+                <td style="font-size:12px">Enf. Paula R.</td>
+                <td><span class="tag t-blue">Em investigação</span></td>
+                <td><span style="font-size:11px;color:var(--orange);font-weight:700">⚠ 3 dias</span></td>
+                <td><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showSc('investigacao')">Investigar</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:12px 16px;border-top:1px solid var(--gray-100);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;color:var(--gray-500)">Mostrando 5 de 127 · <strong id="count-loaded">5 registros locais carregados</strong></span>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-ghost btn-sm">← Anterior</button>
+            <button class="btn btn-ghost btn-sm" style="background:var(--blue-pale);border-color:var(--blue-light);color:var(--blue)">1</button>
+            <button class="btn btn-ghost btn-sm">2</button>
+            <button class="btn btn-ghost btn-sm">Próximo →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TRIAGEM ── -->
+    <div class="sc" id="sc-triagem">
+      <div class="ph"><h1>Triagem · Classificação</h1><p>5 notificações aguardam triagem · Priorize pelo grau de dano</p></div>
+      <div class="banner banner-crit">
+        <span class="banner-ic">🚨</span>
+        <div class="banner-body"><div class="banner-title">NT-2025-0127 requer triagem imediata — dano grave</div><div class="banner-desc">Tempo decorrido desde a notificação: 2h14min · Limite: 24h</div></div>
+        <button class="btn btn-danger btn-sm" onclick="showSc('detalhe')">Triar agora</button>
+      </div>
+      <div class="card">
+        <div class="tabs"><div class="tab active">Aguardando triagem (5)</div><div class="tab">Triados hoje (8)</div></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="border:1.5px solid #f5c6c8;border-radius:var(--radius);padding:16px;background:var(--red-light);cursor:pointer" onclick="showSc('detalhe')">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+              <div><span style="font-family:var(--mono);font-size:11px;color:var(--red)">NT-2025-0127</span><div style="font-size:14px;font-weight:700;margin:4px 0">Erro de medicação · UBS Central</div><div style="font-size:12px;color:var(--gray-700)">07/05/2025 · 10:32 · Farmácia · Dano grave · Evento adverso</div></div>
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+                <span class="tag t-red">🔴 GRAVE</span>
+                <span style="font-size:11px;color:var(--red);font-weight:700">⚠ Investigação obrigatória</span>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();showToast('err','Investigação aberta para NT-2025-0127')">🔬 Abrir investigação</button>
+              <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showSc('detalhe')">Ver detalhes</button>
+              <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showToast('ok','Notificação enviada ao NOTIVISA')">📧 Notificar NOTIVISA</button>
+            </div>
+          </div>
+          <div style="border:1.5px solid var(--gray-300);border-radius:var(--radius);padding:16px;cursor:pointer">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between">
+              <div><span style="font-family:var(--mono);font-size:11px;color:var(--blue)">NT-2025-0126</span><div style="font-size:14px;font-weight:700;margin:4px 0">Quase erro em vacinação · USF Vila Nova</div><div style="font-size:12px;color:var(--gray-700)">06/05/2025 · Near miss · Sem dano</div></div>
+              <span class="tag t-green">Sem dano</span>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn btn-primary btn-sm" onclick="showToast('ok','Classificado e encaminhado')">✅ Classificar e encaminhar</button>
+              <button class="btn btn-ghost btn-sm">Ver detalhes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DETALHE ── -->
+    <div class="sc" id="sc-detalhe">
+      <button class="btn btn-ghost btn-sm" onclick="showSc('notificacoes')" style="margin-bottom:14px">← Voltar</button>
+      <div class="dh">
+        <div class="dh-proto">PROTOCOLO · NT-2025-0127 · RECEBIDO EM 07/05/2025 ÀS 10:32</div>
+        <div class="dh-title">Erro de medicação com dano grave — UBS Central</div>
+        <div class="dh-meta">
+          <span class="dh-mi">🏥 UBS Central · CNES 0001234</span>
+          <span class="dh-mi">📅 07/05/2025 · 10:30</span>
+          <span class="dh-mi">📍 Farmácia</span>
+          <span class="dh-mi" style="color:#ff9999">🔴 Dano grave</span>
+          <span class="dh-mi" style="color:#ff9999">⚠ Investigação obrigatória · 24h</span>
+          <span class="dh-mi">👤 Notificação anônima</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="tabs"><div class="tab active">Ocorrência</div><div class="tab" onclick="showSc('investigacao')">Investigação</div><div class="tab" onclick="showSc('planos')">Plano de ação</div><div class="tab">Histórico</div></div>
+            <div class="detail-field"><div class="detail-label">Descrição do ocorrido</div><div class="detail-value" style="background:var(--gray-100);padding:14px;border-radius:var(--radius)">Paciente recebeu dose incorreta de metformina 850mg — foi dispensada metformina 1000mg por falha na leitura do receituário manuscrito. Paciente relatou tontura e hipoglicemia leve após ingesta. Atendido na unidade e encaminhado para avaliação médica.</div></div>
+            <div class="detail-field"><div class="detail-label">Conduta imediata</div><div class="detail-value">Monitoramento de glicemia, avaliação médica, notificação ao familiar, registro no prontuário.</div></div>
+            <div class="detail-field"><div class="detail-label">Fatores contribuintes</div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag t-yellow">Falha de comunicação</span><span class="tag t-yellow">Registro inadequado</span><span class="tag t-yellow">Sobrecarga de trabalho</span></div></div>
+            <div style="display:flex;gap:8px;padding-top:16px;border-top:1px solid var(--gray-100)">
+              <button class="btn btn-primary btn-sm" onclick="showSc('investigacao')">🔬 Abrir investigação</button>
+              <select style="padding:6px 10px;border:1.5px solid var(--gray-300);border-radius:var(--radius);font-family:var(--font);font-size:12px"><option>Reclassificar...</option><option>Near miss</option><option>Incidente sem dano</option><option>Evento adverso</option></select>
+              <button class="btn btn-ghost btn-sm" onclick="showToast('ok','Notificado ao NOTIVISA')">📧 NOTIVISA</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Histórico</div>
+            <div class="tl">
+              <div class="tl-item"><div class="tl-dot tl-done"></div><div class="tl-title">Notificação recebida</div><div class="tl-sub">07/05/2025 · 10:32 · Anônimo</div></div>
+              <div class="tl-item"><div class="tl-dot tl-active"></div><div class="tl-title">Em triagem — aguarda classificação</div><div class="tl-sub">Enviado ao NSP Municipal</div></div>
+              <div class="tl-item"><div class="tl-dot tl-pend"></div><div class="tl-title">Investigação</div><div class="tl-sub">Pendente · Prazo: 08/05/2025</div></div>
+              <div class="tl-item"><div class="tl-dot tl-pend"></div><div class="tl-title">Plano de ação</div><div class="tl-sub">Pendente</div></div>
+              <div class="tl-item" style="margin-bottom:0"><div class="tl-dot tl-pend"></div><div class="tl-title">Encerramento</div><div class="tl-sub">Pendente</div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div style="font-size:13px;font-weight:700;margin-bottom:14px">Classificação</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div><div style="font-size:11px;color:var(--gray-500);font-weight:600;text-transform:uppercase;margin-bottom:3px">Tipo</div><span class="tag t-red">Medicação</span></div>
+              <div><div style="font-size:11px;color:var(--gray-500);font-weight:600;text-transform:uppercase;margin-bottom:3px">Grau de dano</div><span class="sem"><span class="sem-dot" style="background:var(--red)"></span><span style="font-weight:700;color:var(--red)">Grave</span></span></div>
+              <div><div style="font-size:11px;color:var(--gray-500);font-weight:600;text-transform:uppercase;margin-bottom:3px">Nível de risco</div><span style="background:var(--red);color:white;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700">CRÍTICO</span></div>
+              <div><div style="font-size:11px;color:var(--gray-500);font-weight:600;text-transform:uppercase;margin-bottom:3px">Prazo</div><span style="font-size:13px;font-weight:700;color:var(--red)">⚠ 24 horas</span></div>
+              <div><div style="font-size:11px;color:var(--gray-500);font-weight:600;text-transform:uppercase;margin-bottom:3px">Status</div><span class="tag t-yellow">Em triagem</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-size:13px;font-weight:700;margin-bottom:12px">Gestão</div>
+            <div class="fg" style="margin-bottom:12px"><label>Atribuir responsável</label><select><option>Ana Beatriz Lima — NSP</option><option>Carlos da Silva — Gerente UBS</option></select></div>
+            <div class="fg" style="margin-bottom:12px"><label>Prazo de resposta</label><input type="date" value="2025-05-08"></div>
+            <button class="btn btn-primary btn-sm" style="width:100%;margin-bottom:8px" onclick="showToast('ok','Responsável atribuído')">✅ Salvar</button>
+            <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:8px" onclick="showSc('investigacao')">🔬 Investigar</button>
+            <button class="btn btn-ghost btn-sm" style="width:100%" onclick="showToast('ok','Exportado')">🖨️ Imprimir</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INVESTIGAÇÃO ── -->
+    <div class="sc" id="sc-investigacao">
+      <div class="ph-row"><div class="ph" style="margin-bottom:0"><h1>Investigação</h1><p>NT-2025-0127 · RCA · Protocolo de Londres</p></div><button class="btn btn-ghost btn-sm" onclick="showSc('detalhe')">← Voltar</button></div><br>
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:16px">Diagrama de Ishikawa — Análise de Causa Raiz</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px">
+          <div style="background:var(--red-light);border-radius:var(--radius);padding:14px;border-left:3px solid var(--red)">
+            <div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:8px">👤 FATOR HUMANO</div>
+            <textarea class="fg" style="border:none;background:transparent;font-size:12px;line-height:1.5;resize:none;width:100%;outline:none" rows="3">Sobrecarga do técnico de farmácia. Falta de atenção na leitura do receituário manuscrito.</textarea>
+          </div>
+          <div style="background:var(--orange-light);border-radius:var(--radius);padding:14px;border-left:3px solid var(--orange)">
+            <div style="font-size:11px;font-weight:700;color:var(--orange);margin-bottom:8px">⚙️ PROCESSO</div>
+            <textarea style="border:none;background:transparent;font-size:12px;line-height:1.5;resize:none;width:100%;outline:none" rows="3">Ausência de protocolo de dupla checagem. Sem barreira de segurança no processo.</textarea>
+          </div>
+          <div style="background:var(--yellow-bg);border-radius:var(--radius);padding:14px;border-left:3px solid #c9a800">
+            <div style="font-size:11px;font-weight:700;color:var(--yellow);margin-bottom:8px">🏗️ AMBIENTE</div>
+            <textarea style="border:none;background:transparent;font-size:12px;line-height:1.5;resize:none;width:100%;outline:none" rows="3">Iluminação insuficiente no balcão. Medicamentos similares armazenados próximos.</textarea>
+          </div>
+          <div style="background:var(--blue-pale);border-radius:var(--radius);padding:14px;border-left:3px solid var(--blue-light)">
+            <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:8px">💬 COMUNICAÇÃO</div>
+            <textarea style="border:none;background:transparent;font-size:12px;line-height:1.5;resize:none;width:100%;outline:none" rows="3">Receituário manuscrito ilegível. Ausência de prescrição eletrônica.</textarea>
+          </div>
+          <div style="background:var(--green-light);border-radius:var(--radius);padding:14px;border-left:3px solid var(--green)">
+            <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:8px">🎓 TREINAMENTO</div>
+            <textarea style="border:none;background:transparent;font-size:12px;line-height:1.5;resize:none;width:100%;outline:none" rows="3">Último treinamento: há 18 meses. Sem capacitação em dispensação segura.</textarea>
+          </div>
+          <div style="background:var(--gray-100);border-radius:var(--radius);padding:14px;border-left:3px solid var(--gray-300)">
+            <div style="font-size:11px;font-weight:700;color:var(--gray-500);margin-bottom:8px">📦 EQUIPAMENTO</div>
+            <textarea style="border:none;background:transparent;font-size:12px;line-height:1.5;resize:none;width:100%;outline:none" rows="3">Sistema manual sem alerta de dose. Ausência de código de barras para conferência.</textarea>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn btn-ghost">Salvar rascunho</button>
+          <button class="btn btn-primary" onclick="showSc('planos');showToast('ok','Investigação salva. Abrindo plano de ação...')">✅ Concluir → Plano de ação</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PLANOS ── -->
+    <div class="sc" id="sc-planos">
+      <div class="ph"><h1>Planos de Ação</h1><p>Ações corretivas, preventivas e de melhoria</p></div>
+      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat blue"><div class="stat-lbl">Total de ações</div><div class="stat-val">48</div></div>
+        <div class="stat green"><div class="stat-lbl">Concluídas</div><div class="stat-val">34</div><div class="stat-sub up">71%</div></div>
+        <div class="stat yellow"><div class="stat-lbl">Em andamento</div><div class="stat-val">7</div></div>
+        <div class="stat red"><div class="stat-lbl">Vencidas</div><div class="stat-val">7</div><div class="stat-sub dn">Atenção!</div></div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:16px">NT-2025-0127 · Erro de medicação</div>
+        <div class="action-item">
+          <div class="action-head" style="background:var(--red-light)"><div><span style="font-size:11px;font-weight:700;background:var(--red);color:white;padding:2px 8px;border-radius:4px;margin-right:8px">AÇÃO 1</span><span style="font-size:13px;font-weight:700">Protocolo de dupla checagem na dispensação</span></div><span class="tag t-yellow">Em andamento</span></div>
+          <div class="action-body">
+            <div><div class="ab-lbl">Tipo</div><span class="tag t-red">Corretiva</span></div>
+            <div><div class="ab-lbl">Responsável</div><div class="ab-val">Coord. Farmácia</div></div>
+            <div><div class="ab-lbl">Prazo</div><div class="ab-val" style="color:var(--orange)">14/05/2025</div></div>
+            <div><div class="ab-lbl">Evidência</div><div class="ab-val" style="font-size:12px;color:var(--gray-500)">Protocolo assinado</div></div>
+          </div>
+        </div>
+        <div class="action-item">
+          <div class="action-head" style="background:var(--yellow-bg)"><div><span style="font-size:11px;font-weight:700;background:#c9a800;color:white;padding:2px 8px;border-radius:4px;margin-right:8px">AÇÃO 2</span><span style="font-size:13px;font-weight:700">Capacitação em dispensação segura</span></div><span class="tag t-gray">Pendente</span></div>
+          <div class="action-body">
+            <div><div class="ab-lbl">Tipo</div><span class="tag t-yellow">Preventiva</span></div>
+            <div><div class="ab-lbl">Responsável</div><div class="ab-val">NSP Municipal</div></div>
+            <div><div class="ab-lbl">Prazo</div><div class="ab-val">21/05/2025</div></div>
+            <div><div class="ab-lbl">Evidência</div><div class="ab-val" style="font-size:12px;color:var(--gray-500)">Lista de presença</div></div>
+          </div>
+        </div>
+        <div class="action-item">
+          <div class="action-head" style="background:var(--green-light)"><div><span style="font-size:11px;font-weight:700;background:var(--green);color:white;padding:2px 8px;border-radius:4px;margin-right:8px">AÇÃO 3</span><span style="font-size:13px;font-weight:700">Reorganização do estoque — medicamentos similares</span></div><span class="tag t-green">Concluída</span></div>
+          <div class="action-body">
+            <div><div class="ab-lbl">Tipo</div><span class="tag t-blue">Melhoria</span></div>
+            <div><div class="ab-lbl">Responsável</div><div class="ab-val">Gerente UBS</div></div>
+            <div><div class="ab-lbl">Concluído</div><div class="ab-val" style="color:var(--green)">08/05/2025</div></div>
+            <div><div class="ab-lbl">Evidência</div><div class="ab-val" style="font-size:12px;color:var(--green)">📎 foto_estoque.jpg</div></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-ghost btn-sm">+ Adicionar ação</button>
+          <button class="btn btn-primary btn-sm" onclick="showSc('monitoramento');showToast('ok','Plano salvo. Monitoramento ativo.')">📡 Salvar e monitorar</button>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('ok','Encerrando notificação...')">✅ Encerrar notificação</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MONITORAMENTO ── -->
+    <div class="sc" id="sc-monitoramento">
+      <div class="ph"><h1>Monitoramento</h1><p>Acompanhamento de prazos e verificação de eficácia</p></div>
+      <div class="stats">
+        <div class="stat blue"><div class="stat-lbl">Total de ações</div><div class="stat-val">48</div></div>
+        <div class="stat green"><div class="stat-lbl">Concluídas</div><div class="stat-val">34</div><div class="stat-sub up">71%</div></div>
+        <div class="stat yellow"><div class="stat-lbl">Em andamento</div><div class="stat-val">7</div></div>
+        <div class="stat red"><div class="stat-lbl">Vencidas</div><div class="stat-val">7</div><div class="stat-sub dn">Urgente</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ações vencidas ou críticas</div>
+        <div class="card-sub">Requerem intervenção imediata</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Protocolo</th><th>Unidade</th><th>Ação</th><th>Responsável</th><th>Prazo</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><span style="font-family:var(--mono);font-size:11px">NT-2025-0121</span></td><td style="font-size:12px">USF Vila Nova</td><td style="font-size:12px">Treinamento identificação</td><td style="font-size:12px">Enf. Pedro</td><td style="font-size:12px;color:var(--red);font-weight:700">28/04 ⚠</td><td><span class="tag t-red">Vencida</span></td><td><button class="btn btn-danger btn-sm" onclick="showToast('warn','E-mail de cobrança enviado')">Cobrar</button></td></tr>
+              <tr><td><span style="font-family:var(--mono);font-size:11px">NT-2025-0118</span></td><td style="font-size:12px">UBS Norte</td><td style="font-size:12px">Revisão protocolo vacinação</td><td style="font-size:12px">Dr. Souza</td><td style="font-size:12px;color:var(--red);font-weight:700">01/05 ⚠</td><td><span class="tag t-red">Vencida</span></td><td><button class="btn btn-danger btn-sm" onclick="showToast('warn','E-mail de cobrança enviado')">Cobrar</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INDICADORES ── -->
+    <div class="sc" id="sc-indicadores">
+      <div class="ph"><h1>Indicadores</h1><p>Painel analítico · Segurança do Paciente · APS Municipal</p></div>
+      <div class="stats">
+        <div class="stat blue"><div class="stat-lbl">Taxa de notificação</div><div class="stat-val" style="font-size:22px">3,2/mil</div><div class="stat-sub">Atend. · Meta ≥2,0</div></div>
+        <div class="stat green"><div class="stat-lbl">Unidades ativas</div><div class="stat-val">9/10</div><div class="stat-sub dn">1 silenciosa</div></div>
+        <div class="stat yellow"><div class="stat-lbl">Tempo médio</div><div class="stat-val" style="font-size:22px">11,4d</div><div class="stat-sub">Meta ≤15 dias</div></div>
+        <div class="stat red"><div class="stat-lbl">Reincidências</div><div class="stat-val">8</div><div class="stat-sub dn">Mesmo tipo</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <div class="card">
+          <div class="card-title">Matriz de Criticidade</div>
+          <div class="card-sub">Eventos ativos · Severidade × Probabilidade</div>
+          <table style="font-size:11px">
+            <thead><tr><th style="background:white;width:70px"></th><th style="text-align:center">Insignif.</th><th style="text-align:center">Leve</th><th style="text-align:center">Moderado</th><th style="text-align:center">Grave</th><th style="text-align:center">Catastrófico</th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600;background:var(--gray-100);font-size:10px">Quase certo</td><td style="background:#FFEB9C;text-align:center"></td><td style="background:#FFC7CE;text-align:center"></td><td style="background:#FFC7CE;text-align:center">2</td><td style="background:#9C0006;text-align:center;color:white;font-weight:700">1</td><td style="background:#9C0006;text-align:center;color:white"></td></tr>
+              <tr><td style="font-weight:600;background:var(--gray-100);font-size:10px">Provável</td><td style="background:#C6EFCE;text-align:center"></td><td style="background:#FFEB9C;text-align:center">3</td><td style="background:#FFC7CE;text-align:center">4</td><td style="background:#9C0006;text-align:center;color:white"></td><td style="background:#9C0006;text-align:center;color:white"></td></tr>
+              <tr><td style="font-weight:600;background:var(--gray-100);font-size:10px">Possível</td><td style="background:#C6EFCE;text-align:center">8</td><td style="background:#C6EFCE;text-align:center">12</td><td style="background:#FFEB9C;text-align:center">6</td><td style="background:#FFC7CE;text-align:center"></td><td style="background:#9C0006;text-align:center;color:white"></td></tr>
+              <tr><td style="font-weight:600;background:var(--gray-100);font-size:10px">Improvável</td><td style="background:#C6EFCE;text-align:center">5</td><td style="background:#C6EFCE;text-align:center">9</td><td style="background:#FFEB9C;text-align:center"></td><td style="background:#FFC7CE;text-align:center"></td><td style="background:#FFC7CE;text-align:center"></td></tr>
+              <tr><td style="font-weight:600;background:var(--gray-100);font-size:10px">Raro</td><td style="background:#C6EFCE;text-align:center">3</td><td style="background:#C6EFCE;text-align:center"></td><td style="background:#C6EFCE;text-align:center"></td><td style="background:#FFEB9C;text-align:center"></td><td style="background:#FFC7CE;text-align:center"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">Unidades silenciosas</div>
+          <div class="card-sub">Sem notificação no período — risco de subnotificação</div>
+          <div class="silent-unit"><div><div class="silent-name">UBS Horizonte</div><div class="silent-sub">0 notificações · 32 dias sem registro</div></div><button class="btn btn-danger btn-sm">Acionar</button></div>
+          <div style="padding:10px 14px;background:var(--green-light);border:1px solid #c3e6cb;border-radius:8px">
+            <div style="font-size:12px;font-weight:600;color:var(--green)">✅ 9 de 10 unidades ativas no período</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RELATÓRIOS ── -->
+    <div class="sc" id="sc-relatorios">
+      <div class="ph"><h1>Relatórios</h1><p>Documentação institucional e exportações</p></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card"><div class="card-title">📊 Relatório Mensal Municipal</div><div class="card-sub">Consolidado de todos os eventos do município</div><div class="fgrid fg2" style="margin-bottom:14px"><div class="fg"><label>Período</label><select><option>Maio 2025</option><option>Abril 2025</option></select></div><div class="fg"><label>Unidade</label><select><option>Todas</option><option>UBS Central</option></select></div></div><div class="btn-row"><button class="export-btn" onclick="showToast('ok','Gerando PDF...')">📄 PDF</button><button class="export-btn" onclick="showToast('ok','Exportando Excel...')">📊 Excel</button><button class="export-btn" onclick="showToast('ok','Exportando CSV...')">🗂️ CSV</button></div></div>
+        <div class="card"><div class="card-title">🚨 Relatório de Eventos Graves</div><div class="card-sub">Detalhamento para comunicação ao NOTIVISA</div><div class="fgrid fg2" style="margin-bottom:14px"><div class="fg"><label>Protocolo</label><input type="text" value="NT-2025-0127"></div><div class="fg"><label>Formato</label><select><option>Padrão NOTIVISA</option><option>Relatório interno</option></select></div></div><div class="btn-row"><button class="export-btn" onclick="showToast('ok','Gerando relatório NOTIVISA...')">📄 NOTIVISA</button><button class="export-btn">📊 Excel</button></div></div>
+        <div class="card"><div class="card-title">🏆 Ranking — Cultura de Notificação</div><div class="card-sub">Classificação por volume e qualidade das notificações</div><div class="fg" style="margin-bottom:14px"><label>Período</label><select><option>Último trimestre</option><option>Maio 2025</option></select></div><div class="btn-row"><button class="export-btn" onclick="showToast('ok','Gerando ranking...')">📄 PDF</button><button class="export-btn">📊 Excel</button></div></div>
+        <div class="card"><div class="card-title">📚 Boletim de Lições Aprendidas</div><div class="card-sub">Síntese anonimizada para disseminação às equipes</div><div class="fg" style="margin-bottom:14px"><label>Período</label><select><option>Maio 2025</option></select></div><div class="btn-row"><button class="export-btn" onclick="showToast('ok','Gerando boletim...')">📄 PDF</button><button class="export-btn" onclick="showToast('ok','E-mail enviado às equipes')">📧 E-mail</button></div></div>
+      </div>
+    </div>
+
+    <!-- ── LINK PÚBLICO ── -->
+    <div class="sc" id="sc-link-publico">
+      <div class="ph"><h1>Link público · UBS</h1><p>Gerencie o acesso público ao formulário de notificação</p></div>
+
+      <div class="banner banner-info">
+        <span class="banner-ic">ℹ️</span>
+        <div class="banner-body"><div class="banner-title">Este link não requer login ou senha</div><div class="banner-desc">Qualquer colaborador da UBS pode acessar, preencher e enviar uma notificação. O acesso ao painel gerencial permanece protegido.</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <div class="card">
+          <div class="card-title">🔗 Link público do formulário</div>
+          <div style="background:var(--gray-100);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;font-family:var(--mono);font-size:13px;color:var(--blue);word-break:break-all">sentinela-aps.semus.gov.br/<strong>notificar</strong></div>
+          <div class="btn-row" style="margin-bottom:16px">
+            <button class="btn btn-primary btn-sm" onclick="showToast('ok','Link copiado!')">📋 Copiar link</button>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('ok','QR Code gerado!')">📱 Gerar QR Code</button>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('ok','E-mail enviado às UBS')">📧 Enviar por e-mail</button>
+          </div>
+          <div style="background:#1a1a2e;border-radius:var(--radius);padding:16px;display:flex;align-items:center;justify-content:center">
+            <div style="width:120px;height:120px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#888;text-align:center;padding:10px">QR Code<br>gerado aqui<br>📱</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Como compartilhar com as UBS</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:24px;height:24px;background:var(--blue);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">1</div><div><div style="font-size:13px;font-weight:600">Copie o link público</div><div style="font-size:12px;color:var(--gray-500);margin-top:2px">Clique em "Copiar link" ao lado</div></div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:24px;height:24px;background:var(--blue);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">2</div><div><div style="font-size:13px;font-weight:600">Imprima o QR Code</div><div style="font-size:12px;color:var(--gray-500);margin-top:2px">Cole em local visível: sala de reunião, mural da equipe, farmácia</div></div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:24px;height:24px;background:var(--blue);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">3</div><div><div style="font-size:13px;font-weight:600">Envie por WhatsApp ou e-mail</div><div style="font-size:12px;color:var(--gray-500);margin-top:2px">Compartilhe com gerentes e equipes de saúde</div></div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:24px;height:24px;background:var(--green);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">✓</div><div><div style="font-size:13px;font-weight:600">Não requer login</div><div style="font-size:12px;color:var(--gray-500);margin-top:2px">Acesso imediato, responsivo para celular, sem senha</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="card-title">🔒 Regras de segurança e separação de ambientes</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+          <div style="background:var(--green-light);border-radius:var(--radius);padding:16px;border-left:3px solid var(--green)">
+            <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px;text-transform:uppercase">✅ Formulário público pode</div>
+            <div style="font-size:12px;color:var(--gray-700);line-height:1.8">✔ Abrir nova notificação<br>✔ Preencher todos os campos<br>✔ Escolher ser anônimo<br>✔ Enviar a ocorrência<br>✔ Receber protocolo de confirmação</div>
+          </div>
+          <div style="background:var(--red-light);border-radius:var(--radius);padding:16px;border-left:3px solid var(--red)">
+            <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px;text-transform:uppercase">🚫 Formulário público NÃO pode</div>
+            <div style="font-size:12px;color:var(--gray-700);line-height:1.8">✗ Ver outras notificações<br>✗ Editar após o envio<br>✗ Acessar painel gerencial<br>✗ Ver dados de outras unidades<br>✗ Acessar relatórios ou indicadores</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ADMIN ── -->
+    <div class="sc" id="sc-admin">
+      <div class="ph"><h1>Administração</h1><p>Usuários, permissões e configurações do sistema</p></div>
+      <div class="tabs"><div class="tab active">Usuários</div><div class="tab">Unidades</div><div class="tab">Log de auditoria</div><div class="tab">Parâmetros</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <input style="padding:8px 12px;border:1.5px solid var(--gray-300);border-radius:var(--radius);font-family:var(--font);font-size:13px;width:280px" placeholder="🔍 Buscar usuário...">
+        <button class="btn btn-primary btn-sm" onclick="showToast('ok','Formulário de novo usuário aberto')">+ Novo usuário</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid var(--gray-300);border-radius:var(--radius);background:white">
+          <div style="width:38px;height:38px;border-radius:50%;background:var(--blue-pale);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0">AB</div>
+          <div style="flex:1"><div style="font-size:14px;font-weight:600">Ana Beatriz Lima</div><div style="font-size:12px;color:var(--gray-500)">ana.lima@semus.gov.br · NSP Municipal · Todas as unidades</div></div>
+          <span class="tag t-green">Ativo</span>
+          <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm">Editar</button><button class="btn btn-sm" style="background:var(--gray-100);color:var(--gray-700);border:1.5px solid var(--gray-300)">Suspender</button></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid var(--gray-300);border-radius:var(--radius);background:white">
+          <div style="width:38px;height:38px;border-radius:50%;background:var(--green-light);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0">CS</div>
+          <div style="flex:1"><div style="font-size:14px;font-weight:600">Carlos da Silva</div><div style="font-size:12px;color:var(--gray-500)">carlos.silva@semus.gov.br · Gerente de Unidade · UBS Central</div></div>
+          <span class="tag t-green">Ativo</span>
+          <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm">Editar</button><button class="btn btn-sm" style="background:var(--gray-100);color:var(--gray-700);border:1.5px solid var(--gray-300)">Suspender</button></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px solid var(--gray-300);border-radius:var(--radius);background:white">
+          <div style="width:38px;height:38px;border-radius:50%;background:var(--red-light);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0">JO</div>
+          <div style="flex:1"><div style="font-size:14px;font-weight:600">João Oliveira</div><div style="font-size:12px;color:var(--gray-500)">joao.oliveira@semus.gov.br · Superintendência · Acesso executivo</div></div>
+          <span class="tag t-gray">Inativo</span>
+          <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm">Editar</button><button class="btn btn-success btn-sm">Reativar</button></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL EVENTO GRAVE -->
+<div class="overlay hidden" id="modal-grave">
+  <div class="modal">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+      <div style="width:46px;height:46px;background:var(--red-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🚨</div>
+      <div><h3 style="color:var(--red)">Nova notificação de evento grave</h3></div>
+    </div>
+    <div style="background:var(--red-light);border-radius:var(--radius);padding:14px;margin-bottom:18px;font-size:13px;color:var(--red);border-left:3px solid var(--red)">
+      <strong>NT-2025-0127 · UBS Central · Erro de medicação com dano grave</strong><br>
+      Investigação obrigatória em até 24 horas. NSP Municipal e Superintendência foram alertados.
+    </div>
+    <div class="modal-sub">Recebido em 07/05/2025 às 10:32 · Notificação anônima · Farmácia · UBS Central</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('modal-grave').classList.add('hidden')">Ver depois</button>
+      <button class="btn btn-danger" onclick="document.getElementById('modal-grave').classList.add('hidden');showSc('triagem')">🔬 Abrir triagem agora</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<script>
+  let activeProfile = 'NSP Municipal';
+
+  function selP(el, p) {
+    document.querySelectorAll('.pchip').forEach(c => c.classList.remove('on'));
+    el.classList.add('on');
+    activeProfile = p;
+  }
+
+  function doLogin() {
+    const email = document.getElementById('l-email').value;
+    if (!email) { alert('Informe o e-mail institucional.'); return; }
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+
+    const names = { 'NSP Municipal':'Ana Beatriz Lima', 'Superintendência':'João Oliveira', 'Gerente':'Carlos da Silva', 'Administrador':'Admin Sistema' };
+    const avs = { 'NSP Municipal':'AB', 'Superintendência':'JO', 'Gerente':'CS', 'Administrador':'AD' };
+    document.getElementById('h-user').textContent = names[activeProfile] || 'Usuário SEMUS';
+    document.getElementById('h-role').textContent = activeProfile;
+    document.getElementById('h-av').textContent = avs[activeProfile] || 'US';
+
+    showSc('dashboard');
+    loadNotifications();
+
+    setTimeout(() => {
+      document.getElementById('modal-grave').classList.remove('hidden');
+    }, 1000);
+  }
+
+  function doLogout() {
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+  }
+
+  function showSc(id) {
+    document.querySelectorAll('.sc').forEach(s => s.classList.remove('active'));
+    const sc = document.getElementById('sc-' + id);
+    if (sc) sc.classList.add('active');
+    document.querySelectorAll('.nav-it').forEach(n => n.classList.remove('active'));
+    const map = { dashboard:'Dashboard', notificacoes:'Todas as', triagem:'Em triagem', investigacao:'Investigações', planos:'Planos', monitoramento:'Monitor', indicadores:'Indicadores', relatorios:'Relatórios', 'link-publico':'Link', admin:'Administração' };
+    document.querySelectorAll('.nav-it').forEach(n => {
+      if (n.textContent.trim().startsWith(map[id]||'__')) n.classList.add('active');
+    });
+    window.scrollTo(0,0);
+  }
+
+  function loadNotifications() {
+    // Load from localStorage (submitted via public form)
+    const saved = JSON.parse(localStorage.getItem('sentinela_notifications') || '[]');
+    if (saved.length > 0) {
+      const tbody = document.getElementById('notif-table');
+      const count = document.getElementById('count-loaded');
+      count.textContent = `${saved.length} notificações recebidas via formulário público`;
+      saved.slice(-3).reverse().forEach(n => {
+        const tr = document.createElement('tr');
+        const danoColors = ['var(--green)','#c9a800','var(--orange)','var(--red)','#7b0000'];
+        const danoLabels = ['Sem dano','Leve','Moderado','⚠ Grave','🔴 Óbito'];
+        const dano = parseInt(n.dano) || 0;
+        tr.innerHTML = `
+          <td><span style="font-family:var(--mono);font-size:11px;color:var(--blue)">${n.id}</span></td>
+          <td style="font-size:12px">${new Date(n.timestamp).toLocaleDateString('pt-BR')}</td>
+          <td style="font-size:12px">${(n.unidade||'—').split('—')[0]}</td>
+          <td><span class="tag t-blue">${(n.tipo||'—').substring(0,20)}</span></td>
+          <td style="font-size:12px">${n.natureza||'—'}</td>
+          <td><span class="sem"><span class="sem-dot" style="background:${danoColors[dano]}"></span><span style="color:${danoColors[dano]};font-weight:600">${danoLabels[dano]}</span></span></td>
+          <td style="font-size:12px">${n.isAnon ? '👤 Anônimo' : (n.notificador||'—')}</td>
+          <td><span class="tag t-yellow">Em triagem</span></td>
+          <td style="font-size:11px;color:${dano>=3?'var(--red)':'var(--gray-500)'};font-weight:${dano>=3?'700':'400'}">${dano>=3?'⚠ 24h':'15 dias'}</td>
+          <td><button class="btn btn-primary btn-sm">Abrir</button></td>
+        `;
+        tbody.insertBefore(tr, tbody.firstChild);
+        if(dano >= 3) showToast('err', `🚨 Evento grave recebido: ${n.id}`);
+        else showToast('ok', `✅ Nova notificação recebida: ${n.id}`);
+      });
+    }
+  }
+
+  // Tabs
+  document.querySelectorAll('.tabs').forEach(tabs => {
+    tabs.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        this.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  });
+
+  function showToast(type, msg) {
+    const c = document.getElementById('toasts');
+    const t = document.createElement('div');
+    const cls = { ok:'t-ok', warn:'t-warn', err:'t-err' };
+    const ic = { ok:'✅', warn:'⚠️', err:'🚨' };
+    t.className = `toast ${cls[type]||''}`;
+    t.innerHTML = `<span>${ic[type]||'ℹ️'}</span><span>${msg}</span>`;
+    c.appendChild(t);
+    setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity 0.3s'; setTimeout(()=>t.remove(),300); }, 4000);
+  }
+
+  document.addEventListener('keydown', e => {
+    if(e.key==='Escape') document.getElementById('modal-grave').classList.add('hidden');
+  });
+</script>
+</body>
+</html>
