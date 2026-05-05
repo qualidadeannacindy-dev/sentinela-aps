@@ -363,37 +363,25 @@
         <div class="login-logo-sub">Painel Administrativo · SEMUS</div>
       </div>
     </div>
-    <div class="login-restricted">🔒 Acesso restrito · SEMUS</div>
+    <div class="login-restricted">🔒 Acesso restrito · SEMUS São Luís - MA</div>
     <h2>Acesso ao painel</h2>
-    <p>Área exclusiva para equipe autorizada da Secretaria Municipal de Saúde</p>
+    <p>Área exclusiva para equipe autorizada da Secretaria Municipal de Saúde de São Luís</p>
     <div class="lf-group">
       <label>E-mail institucional</label>
-      <input type="email" id="l-email" placeholder="usuario@semus.gov.br" value="ana.lima@semus.gov.br">
+      <input type="email" id="l-email" placeholder="seuemail@semus.gov.br">
     </div>
     <div class="lf-group">
       <label>Senha</label>
-      <input type="password" id="l-senha" placeholder="••••••••" value="••••••••">
+      <input type="password" id="l-senha" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
     </div>
-    <div class="lf-group">
-      <label>Perfil de acesso</label>
-      <select id="l-perfil">
-        <option>NSP Municipal — Referência de Segurança do Paciente</option>
-        <option>Superintendência da Qualidade</option>
-        <option>Gerente de Unidade</option>
-        <option>Administrador do Sistema</option>
-      </select>
-    </div>
-    <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
-      <div class="pchip on" onclick="selP(this,'NSP Municipal')">NSP Municipal</div>
-      <div class="pchip" onclick="selP(this,'Superintendência')">Superintendência</div>
-      <div class="pchip" onclick="selP(this,'Gerente')">Gerente</div>
-      <div class="pchip" onclick="selP(this,'Administrador')">Administrador</div>
+    <div id="login-error" style="display:none;align-items:center;gap:10px;background:#3a0a0a;border:1px solid #a4262c;border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#ff9999">
+      <span>⛔</span><span>E-mail ou senha incorretos. Verifique e tente novamente.</span>
     </div>
     <button class="btn-login" onclick="doLogin()">🔐 Entrar no Painel SEMUS</button>
     <div class="login-footer">
       🔒 Acesso monitorado e auditado · LGPD aplicada<br>
-      Dados de saúde sob sigilo profissional · RDC Anvisa nº 36/2013<br>
-      Área exclusiva para servidores da SEMUS autorizados
+      Secretaria Municipal de Saúde · São Luís - MA<br>
+      Dados de saúde sob sigilo profissional · RDC Anvisa nº 36/2013
     </div>
   </div>
 </div>
@@ -405,7 +393,7 @@
   <header class="hdr">
     <div class="hdr-brand">
       <div class="hdr-logo">S</div>
-      <div><div class="hdr-name">SENTINELA APS</div><div class="hdr-sub">Painel SEMUS · Restrito</div></div>
+      <div><div class="hdr-name">SENTINELA APS</div><div class="hdr-sub">Painel SEMUS · São Luís - MA</div></div>
     </div>
     <div class="hdr-right">
       <div class="hdr-badge" onclick="showSc('notificacoes')">🚨 3 alertas críticos</div>
@@ -1010,16 +998,37 @@
   }
 
   function doLogin() {
-    const email = document.getElementById('l-email').value;
-    if (!email) { alert('Informe o e-mail institucional.'); return; }
+    const email = document.getElementById('l-email').value.trim().toLowerCase();
+    const senha = document.getElementById('l-senha').value;
+
+    // Credenciais autorizadas
+    const usuarios = [
+      {
+        email: 'supqualisemus.slz@gmail.com',
+        senha: 'QUALIDADE2026',
+        nome: 'Superintendência da Qualidade',
+        perfil: 'Superintendência da Qualidade',
+        av: 'SQ'
+      }
+    ];
+
+    const usuario = usuarios.find(u =>
+      u.email === email && u.senha === senha
+    );
+
+    if (!usuario) {
+      const errEl = document.getElementById('login-error');
+      errEl.style.display = 'flex';
+      document.getElementById('l-senha').value = '';
+      return;
+    }
+
+    document.getElementById('login-error').style.display = 'none';
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
-
-    const names = { 'NSP Municipal':'Ana Beatriz Lima', 'Superintendência':'João Oliveira', 'Gerente':'Carlos da Silva', 'Administrador':'Admin Sistema' };
-    const avs = { 'NSP Municipal':'AB', 'Superintendência':'JO', 'Gerente':'CS', 'Administrador':'AD' };
-    document.getElementById('h-user').textContent = names[activeProfile] || 'Usuário SEMUS';
-    document.getElementById('h-role').textContent = activeProfile;
-    document.getElementById('h-av').textContent = avs[activeProfile] || 'US';
+    document.getElementById('h-user').textContent = usuario.nome;
+    document.getElementById('h-role').textContent = usuario.perfil;
+    document.getElementById('h-av').textContent = usuario.av;
 
     showSc('dashboard');
     loadNotifications();
